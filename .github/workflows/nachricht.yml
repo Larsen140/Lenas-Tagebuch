@@ -1,0 +1,35 @@
+# Schickt eine eigene Nachricht an Lenas Geräte.
+# Variante 1: Actions → "Nachricht an Lena" → Run workflow → Titel + Text eintragen.
+# Variante 2: Datei nachricht.json ändern und hochladen (z. B. durch Claude).
+name: Nachricht an Lena
+
+on:
+  workflow_dispatch:
+    inputs:
+      titel:
+        description: 'Titel der Mitteilung'
+        required: true
+        default: 'Lenas Tagebuch'
+      text:
+        description: 'Text der Mitteilung'
+        required: true
+  push:
+    branches: [main]
+    paths: ['nachricht.json']
+
+jobs:
+  senden:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm i --no-save web-push@3.6.7
+      - name: Nachricht senden
+        run: node .github/scripts/nachricht.mjs
+        env:
+          DATA_TOKEN: ${{ secrets.DATA_TOKEN }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          TITEL: ${{ github.event.inputs.titel }}
+          TEXT: ${{ github.event.inputs.text }}
