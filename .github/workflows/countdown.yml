@@ -1,0 +1,28 @@
+# Verschickt mehrere Nachrichten nacheinander zu festen Uhrzeiten (aus countdown.json).
+# Abbrechen: Actions → "Countdown" → laufenden Lauf öffnen → "Cancel workflow".
+name: Countdown
+
+on:
+  push:
+    branches: [main]
+    paths: ['countdown.json']
+
+concurrency:
+  group: countdown
+  cancel-in-progress: true
+
+jobs:
+  countdown:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm i --no-save web-push@3.6.7
+      - name: Nachrichten zu den Uhrzeiten senden
+        run: node .github/scripts/countdown.mjs
+        env:
+          DATA_TOKEN: ${{ secrets.DATA_TOKEN }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}

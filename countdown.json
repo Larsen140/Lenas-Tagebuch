@@ -1,0 +1,8 @@
+[
+  { "at": "2026-11-14T21:15:00+01:00", "titel": "⚠️ Wichtiger Hinweis", "text": "Deine App wird in 1 Stunde entfernt" },
+  { "at": "2026-11-14T21:45:00+01:00", "titel": "⚠️ Wichtiger Hinweis", "text": "Deine App wird in 30 Minuten entfernt" },
+  { "at": "2026-11-14T22:00:00+01:00", "titel": "⚠️ Wichtiger Hinweis", "text": "Deine App wird in 15 Minuten entfernt" },
+  { "at": "2026-11-14T22:10:00+01:00", "titel": "⚠️ Wichtiger Hinweis", "text": "Deine App wird in 5 Minuten entfernt" },
+  { "at": "2026-11-14T22:15:00+01:00", "titel": "🗑️ App wird gelöscht", "text": "Deine App wird jetzt gelöscht …" },
+  { "at": "2026-11-14T22:16:00+01:00", "titel": "🎉 IT'S A PRANK!", "text": "Reingelegt 😜 Deine App und alle Einträge bleiben natürlich da 💙" }
+]
