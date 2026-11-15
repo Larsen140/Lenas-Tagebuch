@@ -605,7 +605,7 @@ img.miss{opacity:.35}
   <div class="gate-card glass">
     <img src="icons/apple-touch-icon.png" alt="">
     <h2>Mitteilungen erlauben</h2>
-    <p id="pgText">Damit dich die App an Termine und Aufgaben erinnern und über neue Updates informieren kann, muss sie dir Mitteilungen schicken dürfen.</p>
+    <p id="pgText">Damit du erfährst, wenn es ein neues Update gibt, muss die App dir Mitteilungen schicken dürfen.</p>
     <div class="steps hidden" id="pgSteps"></div>
     <button class="btn full" id="pgBtn">Mitteilungen erlauben</button>
     <div class="sync-status err" id="pgErr"></div>
@@ -632,13 +632,15 @@ img.miss{opacity:.35}
 'use strict';
 
 /* ================= Helfer ================= */
-const APP_VERSION = '1.38'; // interne Nummer nur zum Erkennen von Updates – bei JEDEM Upload erhöhen
+const APP_VERSION = '1.39'; // interne Nummer nur zum Erkennen von Updates – bei JEDEM Upload erhöhen
 // Wurde die App über eine Benachrichtigung geöffnet? (vor dem Aufräumen der Adresse merken)
 const OPEN_TAB = new URLSearchParams(location.search).get('open') || (location.hash === '#updates' ? 'updates' : null);
 const OPEN_DAY = new URLSearchParams(location.search).get('day');
 const OPEN_NEW = new URLSearchParams(location.search).get('new') === '1';
 // Bei jedem Update oben einen Eintrag ergänzen. Typ: 'neu' | 'besser' | 'fix'
 const CHANGELOG = [
+  { v: '1.17', date: '2026-11-15', items: [
+    ['fix', 'Erinnerungen für Termine und To-Dos sowie Guten-Morgen-Gruß und Tagebuch-Erinnerung wurden entfernt – sie kamen nicht zuverlässig an.'] ] },
   { v: '1.16', date: '2026-11-15', items: [
     ['neu', 'Stimmungs-Kalender: Deine Stimmung erscheint im Kalender, dazu eine Monatsübersicht 😊'],
     ['neu', '„Heute vor einem Jahr": Oben in den Notizen erscheinen deine Einträge vom gleichen Tag.'],
@@ -1154,7 +1156,7 @@ function renderCal() {
     <div class="card tap ev" data-ev="${esc(e.id)}">
       <div class="bar" style="background:${evColor(e.color)}"></div>
       <div class="time">${e.allDay ? '<b>Ganztägig</b>' : (e.start ? `<b>${esc(e.start)}</b>${e.end ? esc(e.end) : ''}` : '<b>–</b>')}</div>
-      <div class="info"><b>${esc(e.title)}</b>${e.place ? `<span>📍 ${esc(e.place)}</span>` : ''}${e.repeat && e.repeat !== 'none' ? `<span class="rep">🔁 ${REPEAT_LABEL[e.repeat]}${e.countdown ? ' · ⏳ Countdown' : ''}</span>` : (e.countdown ? '<span class="rep">⏳ Countdown</span>' : '')}${remindLabel(e) && !isPastDay(selDay) ? `<span class="rem">${remindLabel(e)}</span>` : ''}${e.note ? `<span>${esc(e.note.slice(0, 140))}</span>` : ''}</div>
+      <div class="info"><b>${esc(e.title)}</b>${e.place ? `<span>📍 ${esc(e.place)}</span>` : ''}${e.repeat && e.repeat !== 'none' ? `<span class="rep">🔁 ${REPEAT_LABEL[e.repeat]}${e.countdown ? ' · ⏳ Countdown' : ''}</span>` : (e.countdown ? '<span class="rep">⏳ Countdown</span>' : '')}${e.note ? `<span>${esc(e.note.slice(0, 140))}</span>` : ''}</div>
     </div>`).join('');
   list += tds.map(todoHtml).join('');
   $('#dayList').innerHTML = list || (isPastDay(selDay)
@@ -1178,7 +1180,6 @@ function openEvent(id, date) {
       <label class="field"><span>Von</span><input type="time" id="eStart" value="${esc(e.start)}"></label>
       <label class="field"><span>Bis</span><input type="time" id="eEnd" value="${esc(e.end)}"></label>
     </div>
-    <label class="field"><span>Erinnerung</span><select id="eRemind">${remindOptions(REMIND_OPTS, e.remind ?? S.remindDefault)}</select></label>
     <div class="two">
       <label class="field"><span>Wiederholen</span><select id="eRepeat">${remindOptions(REPEAT_OPTS, e.repeat || 'none')}</select></label>
       <label class="field" id="eUntilBox"><span>Bis (optional)</span><input type="date" id="eUntil" value="${esc(e.repeatUntil || '')}"></label>
@@ -1195,9 +1196,9 @@ function openEvent(id, date) {
         if (isPastDay(nd) && !(ex && nd === ex.date)) { toast('Vergangene Tage können nicht mehr eingetragen werden'); return false; }
         const st = $('#eStart').value, en = $('#eEnd').value;
         if (!$('#eAll').checked && st && en && en <= st) { toast('Das Ende muss nach dem Beginn liegen'); return false; }
-        const obj = withEventRemind({ ...e, title, date: $('#eDate').value || todayStr(), allDay: $('#eAll').checked,
+        const obj = ({ ...e, title, date: $('#eDate').value || todayStr(), allDay: $('#eAll').checked,
           start: $('#eStart').value, end: $('#eEnd').value, place: $('#ePlace').value.trim(), note: $('#eNote').value, color: e.color,
-          remind: Number($('#eRemind').value), repeat: $('#eRepeat').value, repeatUntil: $('#eRepeat').value === 'none' ? '' : $('#eUntil').value,
+          repeat: $('#eRepeat').value, repeatUntil: $('#eRepeat').value === 'none' ? '' : $('#eUntil').value,
           countdown: $('#eCountdown').checked });
         selDay = obj.date; const d = parseYmd(obj.date); calMonth = new Date(d.getFullYear(), d.getMonth(), 1);
         upsert('events', obj); toast('Termin gespeichert ✓');
@@ -1273,7 +1274,7 @@ $('#quickTodo').addEventListener('submit', e => {
   e.preventDefault();
   const inp = $('#quickTodoInput'), text = inp.value.trim();
   if (!text) return;
-  upsert('todos', { id: uid(), text, due: '', note: '', done: false, remind: S.todoRemind });
+  upsert('todos', { id: uid(), text, due: '', note: '', done: false });
   inp.value = '';
 });
 
@@ -1302,10 +1303,6 @@ function openTodo(id) {
       `<button type="button" data-p="${i}" class="${(t.prio || 0) === i ? 'on' : ''}">${i ? `<span class="prio p${i}" style="margin-right:4px">${PRIO[i]}</span>` : ''}${l}</button>`).join('')}</div></div>
     <label class="field"><span>Fällig am (optional)</span><input type="date" id="tDue" value="${esc(t.due)}"></label>
     <button type="button" class="text-btn" id="tNoDue">Kein Datum</button>
-    <div class="two" id="tRemindBox">
-      <label class="field"><span>Erinnerung</span><select id="tRemind">${remindOptions(TODO_REMIND_OPTS, t.remind || S.todoRemind)}</select></label>
-      <label class="field"><span>Um</span><input type="time" id="tRemindTime" value="${esc(t.remindTime || S.todoRemindTime)}"></label>
-    </div>
     <div class="field"><span>Unteraufgaben</span><div id="tSubs"></div>
       <form class="sub-add" id="tSubAdd" autocomplete="off"><input id="tSubIn" placeholder="Unteraufgabe hinzufügen" maxlength="200" enterkeyhint="done"><button class="mini-add" type="submit" aria-label="Hinzufügen">+</button></form></div>
     <label class="field"><span>Notiz</span><textarea id="tNote" placeholder="Optional">${esc(t.note || '')}</textarea></label>
@@ -1314,12 +1311,10 @@ function openTodo(id) {
         const text = $('#tText').value.trim();
         if (!text) { toast('Bitte eine Aufgabe eingeben'); return false; }
         const done = ex ? $('#tDone').checked : false;
-        upsert('todos', withTodoRemind({ ...t, text, due: $('#tDue').value, note: $('#tNote').value, done, doneAt: done ? (t.doneAt || now()) : 0,
-          remind: $('#tRemind').value, remindTime: $('#tRemindTime').value || S.todoRemindTime, prio: t.prio || 0, subs: t.subs }));
+        upsert('todos', ({ ...t, text, due: $('#tDue').value, note: $('#tNote').value, done, doneAt: done ? (t.doneAt || now()) : 0,
+          prio: t.prio || 0, subs: t.subs }));
       },
       onDelete: ex ? () => removeItem('todos', t.id) : null });
-  const syncRem = () => { const has = !!$('#tDue', sh).value; $('#tRemindBox', sh).classList.toggle('hidden', !has);
-    $('#tRemindTime', sh).closest('.field').classList.toggle('hidden', $('#tRemind', sh).value === 'none'); };
   $('#tPrio', sh).addEventListener('click', ev => { const b = ev.target.closest('[data-p]'); if (!b) return;
     t.prio = +b.dataset.p; $$('#tPrio button', sh).forEach(x => x.classList.toggle('on', x === b)); });
   const drawSubs = () => { $('#tSubs', sh).innerHTML = t.subs.map((s, i) => `<div class="sub-edit ${s.done ? 'on' : ''}"><div class="sub ${s.done ? 'on' : ''}" data-si="${i}"><i>${s.done ? '✓' : ''}</i></div>
@@ -1332,8 +1327,7 @@ function openTodo(id) {
   $('#tSubAdd', sh).addEventListener('submit', ev => { ev.preventDefault(); const inp = $('#tSubIn', sh), v = inp.value.trim(); if (!v) return;
     t.subs.push({ id: uid(), text: v, done: false }); inp.value = ''; drawSubs(); });
   drawSubs();
-  $('#tNoDue', sh).addEventListener('click', () => { $('#tDue', sh).value = ''; syncRem(); });
-  $('#tDue', sh).addEventListener('change', syncRem); $('#tRemind', sh).addEventListener('change', syncRem); syncRem();
+  $('#tNoDue', sh).addEventListener('click', () => { $('#tDue', sh).value = ''; });
   autogrow($('#tNote', sh));
 }
 
@@ -1575,21 +1569,6 @@ function renderSettings(focus) {
       <div class="field"><span>Glas-Effekt</span><input type="range" id="sGlass" min="0.15" max="0.8" step="0.01" value="${S.glass}"><div class="hint">Links: durchsichtiger · Rechts: kräftiger</div></div>
       <div class="field"><span>Schriftgröße</span>${seg('font', [['klein', 'Klein'], ['normal', 'Normal'], ['gross', 'Groß']])}</div>
     </div>
-    <div class="group"><h3>Tägliche Mitteilungen</h3>
-      <div class="box">
-        ${toggleRow('sMorning', 'Guten-Morgen-Gruß', 'Jeden Morgen eine kleine Nachricht', S.morning)}
-        <div class="row ${S.morning ? '' : 'hidden'}" id="sMorningRow"><div class="lbl"><b>Uhrzeit</b></div><input type="time" id="sMorningTime" value="${esc(S.morningTime)}" style="width:auto"></div>
-        ${toggleRow('sDiary', 'Tagebuch-Erinnerung', 'Nur an Tagen ohne Eintrag', S.diary)}
-        <div class="row ${S.diary ? '' : 'hidden'}" id="sDiaryRow"><div class="lbl"><b>Uhrzeit</b></div><input type="time" id="sDiaryTime" value="${esc(S.diaryTime)}" style="width:auto"></div>
-      </div>
-      <p class="hint">Gilt für dieses Gerät. Kommt meist auf ein paar Minuten genau.</p>
-    </div>
-    <div class="group"><h3>Erinnerungen</h3>
-      <label class="field"><span>Termine – Standard</span><select id="sRemDef">${remindOptions(REMIND_OPTS, S.remindDefault)}</select></label>
-      <label class="field"><span>To-Dos – Standard</span><select id="sTodoRem">${remindOptions(TODO_REMIND_OPTS, S.todoRemind)}</select></label>
-      <label class="field"><span>To-Dos – Uhrzeit</span><input type="time" id="sTodoTime" value="${esc(S.todoRemindTime)}"></label>
-      <p class="hint">Gilt für neue Einträge. Bei jedem Termin und jeder Aufgabe kannst du es einzeln ändern. Erinnerungen kommen als Mitteilung, meist auf ein paar Minuten genau.</p>
-    </div>
     <div class="group"><h3>App-Icon</h3>
       <p class="hint" style="margin-top:0">Das Icon wählst du beim Hinzufügen zum Home-Bildschirm. So änderst du es: App vom Home-Bildschirm entfernen → <b>${location.host || 'die App-Adresse'}</b> in Safari öffnen → Icon aussuchen → wieder hinzufügen. Deine Einträge bleiben bei GitHub, nur den Token musst du danach neu eintragen.</p>
       <div class="icon-pick" style="opacity:.55;pointer-events:none">${iconPicker()}</div>
@@ -1599,7 +1578,7 @@ function renderSettings(focus) {
       <div class="box">${toggleRow('sHint', 'Tagesübersicht', 'Zeigt oben heutige Termine & Aufgaben', S.todayHint)}</div>
     </div>
     <div class="group" id="pushGroup"><h3>Benachrichtigungen</h3>
-      <div class="sync-status ok">✓ Mitteilungen für Erinnerungen und neue Updates sind an</div>
+      <div class="sync-status ok">✓ Mitteilungen für neue Updates sind an</div>
       ${S.pushEndpoint ? '' : '<p class="hint">Wird mit GitHub verbunden, sobald unten der Token eingetragen ist.</p>'}
       <button type="button" class="text-btn" id="sPushTest">Test-Nachricht anzeigen</button>
     </div>
@@ -1650,14 +1629,6 @@ function renderSettings(focus) {
       await reg.showNotification('Lenas Tagebuch', { body: 'So sieht eine Update-Nachricht aus ✨', icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: 'test' });
     } catch { toast('Test hat nicht geklappt'); }
   });
-  const prefChange = () => { saveSettings(); pushPrefsSave(); };
-  $('#sMorning', sh).addEventListener('change', e => { S.morning = e.target.checked; $('#sMorningRow', sh).classList.toggle('hidden', !S.morning); prefChange(); });
-  $('#sDiary', sh).addEventListener('change', e => { S.diary = e.target.checked; $('#sDiaryRow', sh).classList.toggle('hidden', !S.diary); prefChange(); });
-  $('#sMorningTime', sh).addEventListener('change', e => { if (e.target.value) { S.morningTime = e.target.value; prefChange(); } });
-  $('#sDiaryTime', sh).addEventListener('change', e => { if (e.target.value) { S.diaryTime = e.target.value; prefChange(); } });
-  $('#sRemDef', sh).addEventListener('change', e => { S.remindDefault = Number(e.target.value); saveSettings(); });
-  $('#sTodoRem', sh).addEventListener('change', e => { S.todoRemind = e.target.value; saveSettings(); });
-  $('#sTodoTime', sh).addEventListener('change', e => { if (e.target.value) { S.todoRemindTime = e.target.value; saveSettings(); } });
   $('#sHint', sh).addEventListener('change', e => { S.todayHint = e.target.checked; saveSettings(); renderHint(); });
 
   $('#sConnect', sh).addEventListener('click', async () => {
@@ -1793,7 +1764,6 @@ async function sync(manual, fast) {
     if (!ok) throw new Error('Gleichzeitige Änderung – bitte gleich nochmal versuchen.');
     if (sig(D) !== syncedSig) again = true;     // während des Syncs geändert → gleich nochmal
     S.lastSync = now(); saveSettings(); syncErr = null;
-    if (migrateReminders()) { saveData(); render(); }
     if (S.pushOn && !S.pushEndpoint) checkPushSub();
     if (manual) { toast('Synchronisiert ✓'); if (S.tab === 'settings' && !$('#sDisconnect')) renderSettings(); }
   } catch (e) {
@@ -1961,7 +1931,7 @@ function showPushGate(denied) {
       .map((t, i) => `<div class="step"><span class="n">${i + 1}</span><span>${t}</span></div>`).join('');
     $('#pgSteps').classList.remove('hidden'); $('#pgBtn').textContent = 'Erneut prüfen';
   } else {
-    $('#pgText').textContent = 'Damit dich die App an Termine und Aufgaben erinnern und über neue Updates informieren kann, muss sie dir Mitteilungen schicken dürfen.';
+    $('#pgText').textContent = 'Damit du erfährst, wenn es ein neues Update gibt, muss die App dir Mitteilungen schicken dürfen.';
     $('#pgSteps').classList.add('hidden'); $('#pgBtn').textContent = 'Mitteilungen erlauben';
   }
   g.classList.remove('hidden');
