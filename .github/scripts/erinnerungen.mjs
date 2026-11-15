@@ -147,6 +147,8 @@ async function main() {
   const subsFile = await readJson(SUBS_FILE, []);
   const subs = subsFile.data || [];
   if (!subs.length) { console.log('Kein Gerät angemeldet.'); return; }
+  console.log(`${new Date(nowMs).toLocaleString('de-DE', { timeZone: 'Europe/Berlin' })} · ${subs.length} Geräte: ` +
+    subs.map(x => `${x.device}${x.prefs ? ` (Morgen ${x.prefs.morning ? x.prefs.morningTime : 'aus'}, Tagebuch ${x.prefs.diary ? x.prefs.diaryTime : 'aus'})` : ' (noch keine Einstellungen)'}`).join(', '));
   const due = [...dueReminders(data, sent, nowMs), ...dailyMessages(subs, data, sent, nowMs)];
   if (!due.length) { console.log('Gerade nichts fällig.'); return; }
   webpush.setVapidDetails('https://larsen140.github.io/Lenas-Tagebuch/', VAPID_PUBLIC, VAPID_PRIVATE_KEY.trim());
