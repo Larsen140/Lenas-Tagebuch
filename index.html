@@ -447,6 +447,50 @@ img.miss{opacity:.35}
 #viewer img{max-width:100%;max-height:100%;object-fit:contain;user-select:none;-webkit-user-select:none}
 #viewer .v-close{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:16px;width:40px;height:40px;border-radius:50%;font-size:22px;color:#fff;background:rgba(255,255,255,.15)}
 #viewer .v-count{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 20px);left:0;right:0;text-align:center;color:#fff;font-weight:600;opacity:.8}
+/* ---------- Stimmungen im Kalender ---------- */
+.cal-day .mood{position:absolute;top:1px;right:2px;font-size:11px;line-height:1}
+.mood-sum{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:10px 4px 2px;font-size:.88em;color:var(--muted)}
+.mood-sum b{color:var(--text);font-weight:600}
+.mood-sum .mc{white-space:nowrap;font-weight:600;color:var(--text)}
+.mood-sum .mc i{font-style:normal;font-size:1.15em;margin-right:3px}
+#tRemindBox{grid-template-columns:1.5fr 1fr}
+/* ---------- Rückblick ---------- */
+.memory{display:flex;gap:12px;align-items:center;padding:12px 14px;margin-bottom:14px;cursor:pointer}
+.memory .mi{font-size:26px;flex:none}
+.memory small{display:block;color:var(--muted);font-size:.8em;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.memory b{display:block;word-break:break-word}
+/* ---------- Countdown ---------- */
+.cd-list{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px}
+.cd-chip{font-size:.8em;font-weight:600;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--a1) 22%,transparent);color:var(--text)}
+.ev .rep{font-size:.8em;opacity:.85}
+/* ---------- To-Dos: Priorität & Unteraufgaben ---------- */
+.prio{display:inline-block;font-weight:900;margin-right:6px;letter-spacing:-1px}
+.prio.p1{color:#4aa8ff}.prio.p2{color:#ff9f43}.prio.p3{color:#ff5c6c}
+.subs{margin-top:6px;display:grid;gap:4px}
+.sub{display:flex;align-items:center;gap:8px;font-size:.88em;color:var(--muted);cursor:pointer}
+.sub i{width:16px;height:16px;border-radius:5px;flex:none;border:1.5px solid color-mix(in srgb,var(--a1) 70%,transparent);display:grid;place-items:center;font-style:normal;font-size:11px;color:#fff}
+.sub.on i{background:var(--a1);border-color:transparent}
+.sub.on span{text-decoration:line-through}
+.sub-edit{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid var(--glass-border)}
+.sub-edit .sub-t{flex:1;word-break:break-word}
+.sub-edit.on .sub-t{text-decoration:line-through;color:var(--muted)}
+.sub-edit .x{font-size:20px;color:var(--muted);padding:0 6px}
+.sub-add{display:flex;gap:8px;margin-top:8px}
+.sub-add input{flex:1}
+.sub-add .mini-add{height:46px;width:46px}
+/* ---------- Tagesrätsel ---------- */
+.g-modes{display:flex;gap:6px;margin:0 0 14px;background:var(--input);border:1px solid var(--glass-border);border-radius:14px;padding:3px}
+.g-modes button{flex:1;padding:9px 6px;border-radius:11px;font-size:.9em;font-weight:700;color:var(--muted);position:relative}
+.g-modes button.on{color:#fff;background:linear-gradient(135deg,var(--a2),var(--a1) 60%,var(--a4))}
+.g-modes .dotn{position:absolute;top:6px;right:10px;width:8px;height:8px;border-radius:50%;background:#ff5c7a}
+.g-streak{text-align:center;color:var(--muted);font-weight:600;margin:-4px 0 12px;font-size:.92em}
+/* ---------- Icon-Auswahl ---------- */
+.icon-pick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:6px 0 4px}
+.icon-pick button{aspect-ratio:1;border-radius:22%;overflow:hidden;box-shadow:0 3px 10px rgba(0,0,0,.25);transition:transform .2s}
+.icon-pick button img{width:100%;height:100%;display:block}
+.icon-pick button.on{outline:3px solid var(--text);outline-offset:3px;transform:scale(1.06)}
+.gate-card .icon-pick{margin:4px 0 18px}
+.gate-card .pick-t{font-size:.85em;font-weight:700;color:var(--muted);margin:14px 0 6px;text-align:left}
 </style>
 </head>
 <body>
@@ -486,6 +530,7 @@ img.miss{opacity:.35}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <input id="noteSearch" type="search" placeholder="Notizen durchsuchen" autocomplete="off" autocorrect="off">
       </div>
+      <div id="memory"></div>
       <div id="notesList" class="notes-grid"></div>
     </section>
 
@@ -499,6 +544,7 @@ img.miss{opacity:.35}
           </div>
           <div class="cal-grid" id="calDow"></div>
           <div class="cal-grid" id="calGrid"></div>
+          <div class="mood-sum" id="moodSum"></div>
         </div>
         <div>
           <h2 class="section-title" id="dayTitle"></h2>
@@ -571,6 +617,8 @@ img.miss{opacity:.35}
     <img src="icons/apple-touch-icon.png" alt="">
     <h2>Lenas Tagebuch</h2>
     <p>Damit die App funktioniert, muss sie zuerst auf den Home-Bildschirm.</p>
+    <div class="pick-t">Such dir zuerst dein App-Icon aus:</div>
+    <div class="icon-pick" id="gateIcons"></div>
     <div class="steps" id="gateSteps"></div>
     <div class="gate-foot">Made by Larsen<br><span class="ver"></span></div>
   </div>
@@ -584,12 +632,23 @@ img.miss{opacity:.35}
 'use strict';
 
 /* ================= Helfer ================= */
-const APP_VERSION = '1.37'; // interne Nummer nur zum Erkennen von Updates – bei JEDEM Upload erhöhen
+const APP_VERSION = '1.38'; // interne Nummer nur zum Erkennen von Updates – bei JEDEM Upload erhöhen
 // Wurde die App über eine Benachrichtigung geöffnet? (vor dem Aufräumen der Adresse merken)
 const OPEN_TAB = new URLSearchParams(location.search).get('open') || (location.hash === '#updates' ? 'updates' : null);
 const OPEN_DAY = new URLSearchParams(location.search).get('day');
+const OPEN_NEW = new URLSearchParams(location.search).get('new') === '1';
 // Bei jedem Update oben einen Eintrag ergänzen. Typ: 'neu' | 'besser' | 'fix'
 const CHANGELOG = [
+  { v: '1.16', date: '2026-11-15', items: [
+    ['neu', 'Stimmungs-Kalender: Deine Stimmung erscheint im Kalender, dazu eine Monatsübersicht 😊'],
+    ['neu', '„Heute vor einem Jahr": Oben in den Notizen erscheinen deine Einträge vom gleichen Tag.'],
+    ['neu', 'Guten-Morgen-Gruß und Tagebuch-Erinnerung – unter Optionen ein- und ausschaltbar ☀️'],
+    ['neu', 'Termine wiederholen: täglich, wöchentlich, monatlich oder jährlich 🔁'],
+    ['neu', 'Countdown für besondere Tage: „noch X Tage bis …" ⏳'],
+    ['neu', 'To-Dos mit Priorität (! !! !!!) und Unteraufgaben ☑'],
+    ['neu', 'Tagesrätsel mit Serie 🔥 – jeden Tag ein neues Rätsel und Bonus-Münzen'],
+    ['besser', 'Dein Spielstand ist jetzt auf iPhone und iPad gleich.'],
+    ['neu', 'App-Icon wählbar: 10 Icons beim Hinzufügen zum Home-Bildschirm.'] ] },
   { v: '1.15', date: '2026-11-12', items: [
     ['neu', 'Bilder in Notizen: Füge Fotos aus deiner Mediathek oder direkt von der Kamera ein 📸'],
     ['neu', 'Das erste Bild erscheint als Titelbild in der Liste, antippen öffnet es groß.'],
@@ -658,7 +717,7 @@ const groupBy = (arr, key) => arr.reduce((m, x) => { (m[x[key]] = m[x[key]] || [
 
 /* ================= Speicher ================= */
 const DATA_KEY = 'lt.data.v1', SET_KEY = 'lt.settings.v1', FILE = 'lenas-tagebuch.json';
-const DEFAULTS = { game: { lvl: 0, coins: 30 }, remindDefault: 30, todoRemind: 'day', todoRemindTime: '08:00', pushOn: false, pushEndpoint: '', deviceId: '', theme: 'system', accent: 'unendlich', pattern: 'fliessend', bgColor: 'auto', patOp: 0.2, anim: true, glass: 0.42, font: 'normal', weekStart: 1,
+const DEFAULTS = { icon: 'blau', morning: true, morningTime: '07:30', diary: true, diaryTime: '20:30', game: { lvl: 0, coins: 30 }, remindDefault: 30, todoRemind: 'day', todoRemindTime: '08:00', pushOn: false, pushEndpoint: '', deviceId: '', theme: 'system', accent: 'unendlich', pattern: 'fliessend', bgColor: 'auto', patOp: 0.2, anim: true, glass: 0.42, font: 'normal', weekStart: 1,
   todayHint: true, owner: '', repo: '', token: '', lastSync: 0, tab: 'notes' };
 
 function load(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }
@@ -666,7 +725,7 @@ function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch
 function normalize(d) {
   d = (d && typeof d === 'object') ? d : {};
   const arr = a => Array.isArray(a) ? a.filter(x => x && typeof x === 'object' && x.id) : [];
-  return { notes: arr(d.notes), events: arr(d.events), todos: arr(d.todos) };
+  return { notes: arr(d.notes), events: arr(d.events), todos: arr(d.todos), state: arr(d.state) };
 }
 
 const GH_OWNER = 'Larsen140', GH_REPO = 'lenas-tagebuch-daten'; // fest eingestellt
@@ -915,8 +974,25 @@ $('#notesList').addEventListener('click', e => { const c = e.target.closest('[da
 
 const emptyHtml = (t, p) => `<div class="empty"><div class="orb"></div><h3>${t}</h3><p>${p}</p></div>`;
 
+function renderMemory(q) {
+  const el = $('#memory'), t = parseYmd(todayStr()), found = [];
+  if (!q) {
+    for (let y = 1; y <= 10; y++) {
+      const d = ymd(new Date(t.getFullYear() - y, t.getMonth(), t.getDate()));
+      live(D.notes).filter(n => n.date === d).forEach(n => found.push({ n, label: y === 1 ? 'Heute vor einem Jahr' : `Heute vor ${y} Jahren` }));
+    }
+    if (!found.length) {
+      const m = new Date(t.getFullYear(), t.getMonth() - 1, t.getDate());
+      if (m.getDate() === t.getDate()) live(D.notes).filter(n => n.date === ymd(m)).forEach(n => found.push({ n, label: 'Heute vor einem Monat' }));
+    }
+  }
+  el.innerHTML = found.slice(0, 2).map(({ n, label }) => `<div class="glass memory" data-id="${esc(n.id)}"><div class="mi">${n.mood || '📖'}</div>
+    <div><small>${label}</small><b>${esc(n.title || (n.body || '').slice(0, 60) || 'Ein Eintrag mit Bildern')}</b></div></div>`).join('');
+}
+$('#memory').addEventListener('click', e => { const c = e.target.closest('[data-id]'); if (c) openNote(c.dataset.id); });
 function renderNotes() {
   const q = noteQuery.trim().toLowerCase();
+  renderMemory(q);
   const list = live(D.notes)
     .filter(n => !q || ((n.title || '') + ' ' + (n.body || '')).toLowerCase().includes(q))
     .sort((a, b) => ((b.pinned ? 1 : 0) - (a.pinned ? 1 : 0)) || String(b.date || '').localeCompare(String(a.date || '')) || (b.updatedAt - a.updatedAt));
@@ -1011,6 +1087,33 @@ $('#calGrid').addEventListener('click', e => {
 const byTime = (a, b) => ((b.allDay ? 1 : 0) - (a.allDay ? 1 : 0)) || String(a.start || '').localeCompare(String(b.start || '')) || String(a.title).localeCompare(String(b.title));
 
 const isPastDay = d => d < todayStr();
+// ---- Wiederholungen ----
+const REPEAT_OPTS = [['none', 'Nie'], ['daily', 'Jeden Tag'], ['weekly', 'Jede Woche'], ['biweekly', 'Alle 2 Wochen'], ['monthly', 'Jeden Monat'], ['yearly', 'Jedes Jahr']];
+const REPEAT_LABEL = { daily: 'täglich', weekly: 'wöchentlich', biweekly: 'alle 2 Wochen', monthly: 'monatlich', yearly: 'jährlich' };
+const dayNum = s => { const [y, m, d] = s.split('-').map(Number); return Math.round(Date.UTC(y, m - 1, d) / 864e5); };
+function occursOn(e, day) {
+  if (!e.date) return false;
+  const r = e.repeat || 'none';
+  if (r === 'none') return e.date === day;
+  if (day < e.date || (e.repeatUntil && day > e.repeatUntil)) return false;
+  const diff = dayNum(day) - dayNum(e.date);
+  if (r === 'daily') return true;
+  if (r === 'weekly') return diff % 7 === 0;
+  if (r === 'biweekly') return diff % 14 === 0;
+  if (r === 'monthly') return day.slice(8) === e.date.slice(8);
+  if (r === 'yearly') return day.slice(5) === e.date.slice(5);
+  return false;
+}
+const eventsOn = day => live(D.events).filter(e => occursOn(e, day)).sort(byTime);
+function nextOccurrence(e, from) {
+  for (let i = 0, d = from; i < 400; i++, d = addDays(d, 1)) if (occursOn(e, d)) return d;
+  return null;
+}
+function countdowns() {
+  const t = todayStr();
+  return live(D.events).filter(e => e.countdown).map(e => ({ e, d: nextOccurrence(e, t) })).filter(x => x.d)
+    .map(x => ({ ...x, n: dayNum(x.d) - dayNum(t) })).sort((a, b) => a.n - b.n).slice(0, 3);
+}
 function updateFab() {
   const t = S.tab;
   $('#fab').classList.toggle('hidden', t === 'updates' || t === 'settings' || LOCKED_UI || (t === 'cal' && isPastDay(selDay)));
@@ -1023,28 +1126,35 @@ function renderCal() {
   const offset = (new Date(y, m, 1).getDay() - ws + 7) % 7;
   const daysIn = new Date(y, m + 1, 0).getDate();
   const cells = Math.ceil((offset + daysIn) / 7) * 7;
-  const evBy = groupBy(live(D.events), 'date');
   const tdBy = groupBy(live(D.todos).filter(t => t.due && !t.done), 'due');
   const t = todayStr();
+  // Stimmung pro Tag (neuester Eintrag mit Stimmung)
+  const moodBy = {};
+  live(D.notes).filter(n => n.mood && n.date).sort((a, b) => (a.updatedAt || 0) - (b.updatedAt || 0)).forEach(n => { moodBy[n.date] = n.mood; });
   let html = '';
   for (let i = 0; i < cells; i++) {
     const d = new Date(y, m, 1 - offset + i), s = ymd(d);
-    const evs = (evBy[s] || []).sort(byTime);
+    const evs = eventsOn(s);
     const dots = evs.slice(0, 3).map(e => `<i class="dot" style="background:${evColor(e.color)}"></i>`).join('') + ((tdBy[s] && evs.length < 3) ? `<i class="dot" style="background:var(--muted)"></i>` : '');
-    html += `<button class="cal-day${d.getMonth() !== m ? ' other' : ''}${s === t ? ' today' : ''}${s < t ? ' past' : ''}${s === selDay ? ' sel' : ''}" data-day="${s}">${d.getDate()}${dots ? `<span class="dots">${dots}</span>` : ''}</button>`;
+    html += `<button class="cal-day${d.getMonth() !== m ? ' other' : ''}${s === t ? ' today' : ''}${s < t ? ' past' : ''}${s === selDay ? ' sel' : ''}" data-day="${s}">${d.getDate()}${moodBy[s] ? `<span class="mood">${moodBy[s]}</span>` : ''}${dots ? `<span class="dots">${dots}</span>` : ''}</button>`;
   }
   $('#calGrid').innerHTML = html;
+  // Stimmungs-Übersicht für den Monat
+  const mm = `${y}-${pad(m + 1)}`, cnt = {};
+  Object.entries(moodBy).forEach(([d, mo]) => { if (d.startsWith(mm)) cnt[mo] = (cnt[mo] || 0) + 1; });
+  const top = Object.entries(cnt).sort((a, b) => b[1] - a[1]);
+  $('#moodSum').innerHTML = top.length ? `<b>Stimmung im ${MONTHS[m]}:</b>` + top.slice(0, 5).map(([mo, c]) => `<span class="mc"><i>${mo}</i>${c}×</span>`).join('') : '';
   if (S.tab === 'cal') updateFab();
 
   const rel = selDay === t ? 'Heute · ' : selDay === addDays(t, 1) ? 'Morgen · ' : selDay === addDays(t, -1) ? 'Gestern · ' : '';
   $('#dayTitle').textContent = rel + fmtLong(selDay);
-  const evs = (evBy[selDay] || []).sort(byTime);
+  const evs = eventsOn(selDay);
   const tds = live(D.todos).filter(x => x.due === selDay);
   let list = evs.map(e => `
     <div class="card tap ev" data-ev="${esc(e.id)}">
       <div class="bar" style="background:${evColor(e.color)}"></div>
       <div class="time">${e.allDay ? '<b>Ganztägig</b>' : (e.start ? `<b>${esc(e.start)}</b>${e.end ? esc(e.end) : ''}` : '<b>–</b>')}</div>
-      <div class="info"><b>${esc(e.title)}</b>${e.place ? `<span>📍 ${esc(e.place)}</span>` : ''}${remindLabel(e) && !isPastDay(e.date) ? `<span class="rem">${remindLabel(e)}</span>` : ''}${e.note ? `<span>${esc(e.note.slice(0, 140))}</span>` : ''}</div>
+      <div class="info"><b>${esc(e.title)}</b>${e.place ? `<span>📍 ${esc(e.place)}</span>` : ''}${e.repeat && e.repeat !== 'none' ? `<span class="rep">🔁 ${REPEAT_LABEL[e.repeat]}${e.countdown ? ' · ⏳ Countdown' : ''}</span>` : (e.countdown ? '<span class="rep">⏳ Countdown</span>' : '')}${remindLabel(e) && !isPastDay(selDay) ? `<span class="rem">${remindLabel(e)}</span>` : ''}${e.note ? `<span>${esc(e.note.slice(0, 140))}</span>` : ''}</div>
     </div>`).join('');
   list += tds.map(todoHtml).join('');
   $('#dayList').innerHTML = list || (isPastDay(selDay)
@@ -1069,6 +1179,11 @@ function openEvent(id, date) {
       <label class="field"><span>Bis</span><input type="time" id="eEnd" value="${esc(e.end)}"></label>
     </div>
     <label class="field"><span>Erinnerung</span><select id="eRemind">${remindOptions(REMIND_OPTS, e.remind ?? S.remindDefault)}</select></label>
+    <div class="two">
+      <label class="field"><span>Wiederholen</span><select id="eRepeat">${remindOptions(REPEAT_OPTS, e.repeat || 'none')}</select></label>
+      <label class="field" id="eUntilBox"><span>Bis (optional)</span><input type="date" id="eUntil" value="${esc(e.repeatUntil || '')}"></label>
+    </div>
+    <div class="box" style="padding:0 4px">${toggleRow('eCountdown', 'Countdown anzeigen', 'Zeigt oben „noch X Tage"', !!e.countdown)}</div>
     <label class="field"><span>Ort</span><input id="ePlace" placeholder="Optional" value="${esc(e.place)}" maxlength="200"></label>
     <label class="field"><span>Notiz</span><textarea id="eNote" placeholder="Optional">${esc(e.note)}</textarea></label>
     <div class="field"><span>Farbe</span><div class="swatches" id="eColors">${Object.keys(EV_COLORS).map(k =>
@@ -1082,11 +1197,14 @@ function openEvent(id, date) {
         if (!$('#eAll').checked && st && en && en <= st) { toast('Das Ende muss nach dem Beginn liegen'); return false; }
         const obj = withEventRemind({ ...e, title, date: $('#eDate').value || todayStr(), allDay: $('#eAll').checked,
           start: $('#eStart').value, end: $('#eEnd').value, place: $('#ePlace').value.trim(), note: $('#eNote').value, color: e.color,
-          remind: Number($('#eRemind').value) });
+          remind: Number($('#eRemind').value), repeat: $('#eRepeat').value, repeatUntil: $('#eRepeat').value === 'none' ? '' : $('#eUntil').value,
+          countdown: $('#eCountdown').checked });
         selDay = obj.date; const d = parseYmd(obj.date); calMonth = new Date(d.getFullYear(), d.getMonth(), 1);
         upsert('events', obj); toast('Termin gespeichert ✓');
       },
       onDelete: ex ? () => removeItem('events', e.id) : null });
+  const syncRep = () => $('#eUntilBox', sh).classList.toggle('hidden', $('#eRepeat', sh).value === 'none');
+  $('#eRepeat', sh).addEventListener('change', syncRep); syncRep();
   const syncTimes = () => $('#eTimes', sh).classList.toggle('hidden', $('#eAll', sh).checked);
   $('#eAll', sh).addEventListener('change', syncTimes); syncTimes();
   $('#eStart', sh).addEventListener('change', ev => {
@@ -1110,16 +1228,27 @@ function dueInfo(due) {
   if (due === addDays(t, 1)) return { cls: 'soon', txt: 'Morgen' };
   return { cls: '', txt: fmtShort(due) };
 }
+const PRIO = ['', '!', '!!', '!!!'];
 function todoHtml(x) {
-  const di = !x.done && dueInfo(x.due);
+  const di = !x.done && dueInfo(x.due), subs = x.subs || [], doneN = subs.filter(s => s.done).length;
   return `<div class="card todo${x.done ? ' done' : ''}" data-todo="${esc(x.id)}">
     <button class="check" data-check aria-label="Erledigt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></button>
-    <div class="todo-main"><div class="todo-text">${esc(x.text)}</div>${di ? `<div class="todo-due ${di.cls}">📅 ${esc(di.txt)}</div>` : ''}${x.note ? `<div class="todo-due">${esc(x.note.slice(0, 100))}</div>` : ''}</div>
+    <div class="todo-main"><div class="todo-text">${x.prio && !x.done ? `<span class="prio p${x.prio}">${PRIO[x.prio]}</span>` : ''}${esc(x.text)}</div>
+      ${di || subs.length ? `<div class="todo-due ${di ? di.cls : ''}">${di ? `📅 ${esc(di.txt)}` : ''}${di && subs.length ? ' · ' : ''}${subs.length ? `☑ ${doneN}/${subs.length}` : ''}</div>` : ''}
+      ${x.note ? `<div class="todo-due">${esc(x.note.slice(0, 100))}</div>` : ''}
+      ${subs.length && !x.done ? `<div class="subs">${subs.slice(0, 6).map(s => `<div class="sub ${s.done ? 'on' : ''}" data-sub="${esc(s.id)}"><i>${s.done ? '✓' : ''}</i><span>${esc(s.text)}</span></div>`).join('')}</div>` : ''}
+    </div>
   </div>`;
 }
 function handleTodoClick(e) {
   const card = e.target.closest('[data-todo]'); if (!card) return;
   const id = card.dataset.todo;
+  const sb = e.target.closest('[data-sub]');
+  if (sb) {   // Unteraufgabe direkt in der Liste abhaken
+    const t = D.todos.find(x => x.id === id); if (!t) return;
+    upsert('todos', { ...t, subs: (t.subs || []).map(s => s.id === sb.dataset.sub ? { ...s, done: !s.done } : s) });
+    return;
+  }
   if (e.target.closest('[data-check]')) {
     const t = D.todos.find(x => x.id === id); if (!t) return;
     card.classList.toggle('done'); $('.check', card).classList.add('pop');
@@ -1151,6 +1280,7 @@ $('#quickTodo').addEventListener('submit', e => {
 function renderTodos() {
   const all = live(D.todos);
   const open = all.filter(t => !t.done).sort((a, b) => {
+    if ((b.prio || 0) !== (a.prio || 0)) return (b.prio || 0) - (a.prio || 0);
     if (a.due && b.due) return a.due.localeCompare(b.due);
     if (a.due) return -1; if (b.due) return 1;
     return (a.createdAt || 0) - (b.createdAt || 0);
@@ -1165,15 +1295,19 @@ function renderTodos() {
 
 function openTodo(id) {
   const ex = id ? D.todos.find(t => t.id === id) : null;
-  const t = ex ? { ...ex } : { id: uid(), text: '', due: '', note: '', done: false };
+  const t = ex ? { ...ex, subs: (ex.subs || []).map(s => ({ ...s })) } : { id: uid(), text: '', due: '', note: '', done: false, prio: 0, subs: [] };
   const sh = openSheet(ex ? 'Aufgabe' : 'Neue Aufgabe', `
     <label class="field"><input class="title-in" id="tText" placeholder="Was ist zu tun?" value="${esc(t.text)}" maxlength="300"></label>
+    <div class="field"><span>Priorität</span><div class="seg" id="tPrio">${['Keine', 'Niedrig', 'Mittel', 'Hoch'].map((l, i) =>
+      `<button type="button" data-p="${i}" class="${(t.prio || 0) === i ? 'on' : ''}">${i ? `<span class="prio p${i}" style="margin-right:4px">${PRIO[i]}</span>` : ''}${l}</button>`).join('')}</div></div>
     <label class="field"><span>Fällig am (optional)</span><input type="date" id="tDue" value="${esc(t.due)}"></label>
     <button type="button" class="text-btn" id="tNoDue">Kein Datum</button>
     <div class="two" id="tRemindBox">
       <label class="field"><span>Erinnerung</span><select id="tRemind">${remindOptions(TODO_REMIND_OPTS, t.remind || S.todoRemind)}</select></label>
       <label class="field"><span>Um</span><input type="time" id="tRemindTime" value="${esc(t.remindTime || S.todoRemindTime)}"></label>
     </div>
+    <div class="field"><span>Unteraufgaben</span><div id="tSubs"></div>
+      <form class="sub-add" id="tSubAdd" autocomplete="off"><input id="tSubIn" placeholder="Unteraufgabe hinzufügen" maxlength="200" enterkeyhint="done"><button class="mini-add" type="submit" aria-label="Hinzufügen">+</button></form></div>
     <label class="field"><span>Notiz</span><textarea id="tNote" placeholder="Optional">${esc(t.note || '')}</textarea></label>
     ${ex ? `<div class="box" style="padding:0 4px">${toggleRow('tDone', 'Erledigt', '', t.done)}</div>` : ''}`,
     { onSave: () => {
@@ -1181,11 +1315,23 @@ function openTodo(id) {
         if (!text) { toast('Bitte eine Aufgabe eingeben'); return false; }
         const done = ex ? $('#tDone').checked : false;
         upsert('todos', withTodoRemind({ ...t, text, due: $('#tDue').value, note: $('#tNote').value, done, doneAt: done ? (t.doneAt || now()) : 0,
-          remind: $('#tRemind').value, remindTime: $('#tRemindTime').value || S.todoRemindTime }));
+          remind: $('#tRemind').value, remindTime: $('#tRemindTime').value || S.todoRemindTime, prio: t.prio || 0, subs: t.subs }));
       },
       onDelete: ex ? () => removeItem('todos', t.id) : null });
   const syncRem = () => { const has = !!$('#tDue', sh).value; $('#tRemindBox', sh).classList.toggle('hidden', !has);
     $('#tRemindTime', sh).closest('.field').classList.toggle('hidden', $('#tRemind', sh).value === 'none'); };
+  $('#tPrio', sh).addEventListener('click', ev => { const b = ev.target.closest('[data-p]'); if (!b) return;
+    t.prio = +b.dataset.p; $$('#tPrio button', sh).forEach(x => x.classList.toggle('on', x === b)); });
+  const drawSubs = () => { $('#tSubs', sh).innerHTML = t.subs.map((s, i) => `<div class="sub-edit ${s.done ? 'on' : ''}"><div class="sub ${s.done ? 'on' : ''}" data-si="${i}"><i>${s.done ? '✓' : ''}</i></div>
+    <span class="sub-t">${esc(s.text)}</span><button type="button" class="x" data-sx="${i}" aria-label="Entfernen">×</button></div>`).join(''); };
+  $('#tSubs', sh).addEventListener('click', ev => {
+    const a = ev.target.closest('[data-si]'), x = ev.target.closest('[data-sx]');
+    if (a) { t.subs[+a.dataset.si].done = !t.subs[+a.dataset.si].done; drawSubs(); }
+    if (x) { t.subs.splice(+x.dataset.sx, 1); drawSubs(); }
+  });
+  $('#tSubAdd', sh).addEventListener('submit', ev => { ev.preventDefault(); const inp = $('#tSubIn', sh), v = inp.value.trim(); if (!v) return;
+    t.subs.push({ id: uid(), text: v, done: false }); inp.value = ''; drawSubs(); });
+  drawSubs();
   $('#tNoDue', sh).addEventListener('click', () => { $('#tDue', sh).value = ''; syncRem(); });
   $('#tDue', sh).addEventListener('change', syncRem); $('#tRemind', sh).addEventListener('change', syncRem); syncRem();
   autogrow($('#tNote', sh));
@@ -1233,12 +1379,35 @@ const G_FILL = 'EEEEENNNRRRSSSTTTIIIAAAHHUULLDDGGMMOOBKWZFPCÄÖÜ';
 const HINT_LETTER = 60, HINT_REMOVE = 40, WIN_COINS = 5, WRONG_COST = 5;
 function gRng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 let G = null;
-function gState() { if (!S.game || typeof S.game !== 'object') S.game = { lvl: 0, coins: 30 }; return S.game; }
+const G_DAILY = [["EIS", "🍦 🍨 🧊 🍧"], ["ZUG", "🚆 🚂 🛤️ 🚉"], ["HERZ", "❤️ 💌 💘 💗"], ["MEER", "🌊 🐚 🐠 ⛵"], ["BUCH", "📖 📚 📕 🔖"], ["HUND", "🐶 🦴 🐕 🦮"], ["MOND", "🌙 🌕 🌝 🔭"], ["BAUM", "🌳 🌲 🍂 🪵"], ["AUTO", "🚗 🚙 🛞 🅿️"], ["KUSS", "💋 😘 💏 😚"], ["HAUS", "🏠 🏡 🚪 🔑"], ["BROT", "🍞 🥖 🥪 🥐"], ["KINO", "🎬 🍿 🎟️ 📽️"], ["BABY", "👶 🍼 🧸 🚼"], ["BERG", "⛰️ 🏔️ 🧗 🥾"], ["ZEIT", "⏰ ⌛ 🕰️ ⏱️"], ["GELD", "💶 💰 🪙 🏦"], ["FOTO", "📷 📸 🖼️ 🤳"], ["SONNE", "☀️ 🌻 🕶️ 🏖️"], ["KATZE", "🐱 🐈 🧶 🐾"], ["REGEN", "🌧️ ☔ 💧 🌦️"], ["MUSIK", "🎵 🎸 🎹 🎧"], ["PIZZA", "🍕 🧀 🍅 🇮🇹"], ["STERN", "⭐ 🌟 ✨ 🌠"], ["BLUME", "🌸 🌷 🌹 💐"], ["HANDY", "📱 🤳 🔋 📲"], ["TRAUM", "💭 😴 🛏️ 🦄"], ["APFEL", "🍎 🍏 🥧 🧃"], ["BIENE", "🐝 🍯 🌼 🏵️"], ["FEUER", "🔥 🧯 🚒 🕯️"], ["BRIEF", "✉️ 📮 📬 💌"], ["PFERD", "🐴 🐎 🏇 🎠"], ["KRONE", "👑 🤴 👸 💎"], ["ENGEL", "😇 👼 🪽 ✨"], ["WOLKE", "☁️ 🌥️ ⛅ 🌫️"], ["BLITZ", "⚡ 🌩️ ⛈️ 🔋"], ["KERZE", "🕯️ 🔥 🎂 ⛪"], ["TORTE", "🎂 🍰 🍓 🎉"], ["MILCH", "🥛 🐄 🧀 🥣"], ["HONIG", "🍯 🐝 🍞 🥄"], ["FISCH", "🐟 🐠 🎣 🐡"], ["VOGEL", "🐦 🦜 🪺 🪶"], ["KLEID", "👗 👠 💃 🛍️"], ["LIEBE", "💕 💑 💍 😍"], ["TEDDY", "🧸 🎀 🛏️ 🤗"], ["KÜCHE", "🍳 🔪 🥘 🧑‍🍳"], ["SCHNEE", "❄️ ⛄ 🎿 🏔️"], ["KAFFEE", "☕ 🫘 🍰 🌅"], ["SCHULE", "🏫 ✏️ 📐 🎒"], ["TANZEN", "💃 🕺 🪩 🩰"], ["STRAND", "🏖️ 🏝️ 🩴 🐚"], ["LACHEN", "😂 🤣 😄 😆"], ["WEINEN", "😢 😭 🥲 💧"], ["SCHLAF", "😴 🛌 💤 🌙"], ["OSTERN", "🐣 🐰 🥚 🌷"], ["SCHUHE", "👟 👠 🥾 👞"], ["BRILLE", "👓 🕶️ 🤓 🥽"], ["ZAUBER", "🪄 🎩 🐇 ✨"], ["DRACHE", "🐉 🔥 🪁 🏰"], ["HERBST", "🍂 🍁 🎃 🌰"], ["WINTER", "❄️ ⛄ 🧣 🧤"], ["SOMMER", "☀️ 🏖️ 🍉 🩱"], ["GARTEN", "🌻 🌱 🥕 🧤"], ["SPINNE", "🕷️ 🕸️ 🦇 🎃"], ["PIRAT", "🏴‍☠️ 🦜 💰 ⚓"], ["FREUNDE", "👯 🤝 🫂 👭"], ["GITARRE", "🎸 🎶 🪕 🤘"], ["EINHORN", "🦄 🌈 ✨ 🏰"], ["FUSSBALL", "⚽ 🥅 🏟️ 👟"], ["HOCHZEIT", "💍 👰 🤵 💒"], ["FRÜHLING", "🌷 🐣 🌱 🦋"], ["FLUGZEUG", "✈️ 🛫 🛬 🧳"], ["SCHMINKE", "💄 💅 🪞 💋"], ["SCHLÜSSEL", "🔑 🗝️ 🔒 🚪"], ["REGENBOGEN", "🌈 🦄 🎨 🌦️"], ["GEBURTSTAG", "🎂 🎁 🎈 🥳"], ["WEIHNACHTEN", "🎄 🎅 🎁 ⭐"], ["PUZZLE", "🧩 🖼️ 🤔 🔍"], ["TRAMPOLIN", "🤸 ⬆️ ⬇️ 🧒"], ["PECHVOGEL", "🐦 🌧️ 😩 🍌"], ["ROSAROT", "🌸 🕶️ 💕 🦩"], ["WEGWEISER", "🪧 ⬅️ ➡️ 🗺️"], ["SANDUHR", "⏳ 🏖️ ⌛ 🔄"], ["EISBÄR", "🧊 🐻‍❄️ ❄️ 🐟"], ["GLÜCKSBRINGER", "🍀 🐞 🐷 ⭐"], ["WEIHNACHTSMANN", "🎅 🦌 🛷 🎁"], ["OSTERHASE", "🐰 🥚 🧺 🌷"], ["TANNENBAUM", "🎄 🌲 ⭐ 🎁"], ["SCHLITTSCHUH", "⛸️ ❄️ 🧊 👟"], ["SCHNEEMANN", "⛄ 🥕 ❄️ 🧣"], ["EISZAPFEN", "🧊 ❄️ 🏠 🥶"], ["KUSCHELDECKE", "🛋️ 🤗 🧶 📺"], ["REGENTROPFEN", "🌧️ 💧 🪟 🎵"], ["ERDBEBEN", "🌍 📳 🏚️ 😱"], ["ASTRONAUT", "🧑‍🚀 🚀 🌕 🌌"], ["STERNBILD", "⭐ 🖼️ 🌌 🔭"], ["ZEITKAPSEL", "⏳ 💊 📦 🕰️"], ["STÄBCHEN", "🥢 🍜 🍣 🥡"], ["SPAGHETTI", "🍝 🍅 🧀 🇮🇹"], ["POPCORN", "🍿 🎬 🌽 💥"], ["KAKTUSBLÜTE", "🌵 🌸 🏜️ 💧"], ["SONNENBLUME", "🌻 ☀️ 🌱 🐝"], ["MARIENKÄFER", "🐞 🍀 🌿 🔴"], ["ERDBEERKUCHEN", "🍓 🍰 🌱 ☀️"], ["SEESTERN", "⭐ 🌊 🐚 🏖️"], ["KOLIBRI", "🐦 🌺 💨 🍯"], ["MATROSCHKA", "🪆 📦 🔁 🪆"], ["KALEIDOSKOP", "🔭 🌈 🔷 ✨"], ["FEUERWEHR", "🔥 🚒 🧯 🧑‍🚒"], ["STAUBSAUGER", "💨 🧹 🔌 🧦"], ["ZAHNBÜRSTE", "🦷 🪥 🫧 😁"], ["BADEWANNE", "🛁 🫧 🦆 🧼"], ["BLEISTIFT", "✏️ 🪨 📝 ✍️"], ["RADIERGUMMI", "🧽 ✏️ ❌ 📝"], ["REGENMANTEL", "🌧️ 🧥 ☔ 🥾"], ["GUMMISTIEFEL", "🥾 💧 🌧️ 🐸"], ["LIEGESTUHL", "🛌 🪑 🏖️ ☀️"], ["BADEANZUG", "🩱 🏊 🏖️ 👙"], ["STROHHUT", "🌾 👒 ☀️ 🏖️"], ["SCHLAFSACK", "😴 🎒 🏕️ ⛺"], ["PAPAGEI", "🦜 🗣️ 🌴 🔁"]];
+const DAILY_COINS = 15, STREAK_BONUS = 50;
+// Spielstand liegt als Eintrag {id:'game'} in D.state und wird mit GitHub synchronisiert
+function gState() {
+  let g = D.state.find(x => x.id === 'game' && !x.deleted);
+  if (!g) {   // einmalig vom alten Speicherort übernehmen
+    const old = (S.game && typeof S.game === 'object') ? S.game : { lvl: 0, coins: 30 };
+    g = { id: 'game', lvl: old.lvl || 0, coins: old.coins ?? 30, daily: {}, updatedAt: (old.lvl || old.coins !== 30) ? now() : 1 };
+    D.state.push(g);
+    if (g.updatedAt > 1) { store(DATA_KEY, D); scheduleSync(); }   // übernommenen Spielstand gleich sichern
+  }
+  if (!g.daily) g.daily = {};
+  return g;
+}
+function gSave() { const g = gState(); g.updatedAt = now(); store(DATA_KEY, D); scheduleSync(); }
+let gMode = 'main';
+const dailyIndex = day => ((dayNum(day) * 53) % G_DAILY.length + G_DAILY.length) % G_DAILY.length;
+const dailyDone = () => gState().daily.last === todayStr();
 function gNew() {
   const st = gState();
-  if (st.lvl >= G_LEVELS.length) { G = { done: true, i: st.lvl }; return; }
-  const i = st.lvl, [word, emo] = G_LEVELS[i];
-  const letters = [...word], rnd = gRng(i * 9973 + 17);
+  let i, word, emo, seed;
+  if (gMode === 'daily') {
+    const day = todayStr(); i = dailyIndex(day); [word, emo] = G_DAILY[i]; seed = dayNum(day) * 7919 + 3;
+    if (dailyDone()) { G = { mode: 'daily', solvedToday: true, word: [...word], emo: emo.split(' ') }; return; }
+  } else {
+    if (st.lvl >= G_LEVELS.length) { G = { done: true, i: st.lvl, mode: 'main' }; return; }
+    i = st.lvl; [word, emo] = G_LEVELS[i]; seed = i * 9973 + 17;
+  }
+  const letters = [...word], rnd = gRng(seed);
   const size = Math.max(21, Math.ceil((letters.length + 6) / 7) * 7);
   const bank = letters.map(ch => ({ ch, filler: false }));
   const twins = { A: 'ÄO', O: 'ÖAU', U: 'ÜVN', E: 'IA', I: 'ELJ', N: 'MU', M: 'NW', S: 'ZC', Z: 'S', C: 'KG', K: 'CH', H: 'N', R: 'N', T: 'F', L: 'I', B: 'PD', P: 'B', D: 'B', G: 'C', F: 'T', W: 'MV', Ä: 'A', Ö: 'O', Ü: 'U' };
@@ -1249,27 +1418,37 @@ function gNew() {
   }
   for (let k = bank.length - 1; k > 0; k--) { const j = Math.floor(rnd() * (k + 1)); [bank[k], bank[j]] = [bank[j], bank[k]]; }
   bank.forEach(b => { b.used = false; b.gone = false; });
-  G = { i, word: letters, emo: emo.split(' '), bank, slots: letters.map(() => ({ ch: '', from: -1, lock: false })), won: false };
+  G = { i, mode: gMode, word: letters, emo: emo.split(' '), bank, slots: letters.map(() => ({ ch: '', from: -1, lock: false })), won: false };
 }
 function openGame() {
   const sh = openSheet('Bilderrätsel', '<div id="gBody"></div>');
   sh.addEventListener('click', gClick);
-  if (!G || G.won || G.i !== gState().lvl) gNew();
+  gMode = 'main';
+  if (!G || G.won || G.mode !== 'main' || G.i !== gState().lvl) gNew();
   gRender();
 }
 function gRender(anim) {
   const st = gState(), body = $('#gBody'); if (!body) return;
+  const streak = st.daily.last === todayStr() || st.daily.last === addDays(todayStr(), -1) ? (st.daily.streak || 0) : 0;
+  const modes = `<div class="g-modes"><button data-g="mode-main" class="${gMode === 'main' ? 'on' : ''}">Rätsel</button>
+    <button data-g="mode-daily" class="${gMode === 'daily' ? 'on' : ''}">Tagesrätsel${streak ? ` 🔥${streak}` : ''}${dailyDone() ? '' : '<i class="dotn"></i>'}</button></div>`;
+  if (G.mode === 'daily' && G.solvedToday) {
+    body.innerHTML = modes + `<div class="g-win" style="padding-top:20px"><div class="g-burst">🔥</div><h3>Heute schon gelöst!</h3>
+      <p>Das Wort war „${G.word.join('')}". Serie: ${streak} ${streak === 1 ? 'Tag' : 'Tage'} · Rekord: ${st.daily.best || streak}<br>Morgen gibt es ein neues Tagesrätsel.</p>
+      <div class="g-tiles" style="max-width:200px;opacity:.6">${G.emo.map(e => `<div class="g-tile" style="font-size:38px">${e}</div>`).join('')}</div></div>`;
+    return;
+  }
   if (G.done) {
-    body.innerHTML = `<div class="g-win" style="padding-top:30px"><div class="g-burst">🏆👑🏆</div><h3>Alle ${G_LEVELS.length} Rätsel gelöst!</h3>
+    body.innerHTML = modes + `<div class="g-win" style="padding-top:30px"><div class="g-burst">🏆👑🏆</div><h3>Alle ${G_LEVELS.length} Rätsel gelöst!</h3>
       <p>Wahnsinn – das schafft kaum jemand. 🪙 ${st.coins}</p><button class="btn ghost full" data-g="reset">Nochmal von vorn</button></div>`;
     return;
   }
-  body.innerHTML = `
-    <div class="g-top"><span class="lvl">Rätsel ${G.i + 1} von ${G_LEVELS.length} · Extrem</span><span class="g-coins">🪙 ${st.coins}</span></div>
+  body.innerHTML = modes + (G.mode === 'daily' ? `<div class="g-streak">${streak ? `🔥 Serie: ${streak} ${streak === 1 ? 'Tag' : 'Tage'} – nicht abreißen lassen!` : 'Löse jeden Tag ein Rätsel für eine Serie 🔥'}</div>` : '') + `
+    <div class="g-top"><span class="lvl">${G.mode === 'daily' ? 'Tagesrätsel · ' + fmtShort(todayStr()) : `Rätsel ${G.i + 1} von ${G_LEVELS.length} · Extrem`}</span><span class="g-coins">🪙 ${st.coins}</span></div>
     <div class="g-tiles">${G.emo.map(e => `<div class="g-tile">${e}</div>`).join('')}</div>
     <div class="g-slots ${G.word.length > 8 ? 'long' : ''} ${anim || ''}" id="gSlots">${G.slots.map((s, k) => `<button class="g-slot ${s.ch ? 'full' : ''} ${s.lock ? 'lock' : ''}" data-slot="${k}">${s.ch}</button>`).join('')}</div>
-    ${G.won ? `<div class="g-win"><div class="g-burst">🎉✨🎉</div><h3>Richtig!</h3><p>+${WIN_COINS} 🪙 · Das Wort war „${G.word.join('')}"</p>
-      <button class="btn full" data-g="next">Nächstes Rätsel</button></div>` : `
+    ${G.won ? `<div class="g-win"><div class="g-burst">🎉✨🎉</div><h3>Richtig!</h3><p>+${G.reward || WIN_COINS} 🪙 · Das Wort war „${G.word.join('')}"${G.bonusText || ''}</p>
+      ${G.mode === 'daily' ? '<button class="btn full" data-g="mode-main">Zu den Rätseln</button>' : '<button class="btn full" data-g="next">Nächstes Rätsel</button>'}</div>` : `
     <div class="g-bank">${G.bank.map((b, k) => `<button class="g-key ${b.used ? 'used' : ''} ${b.gone ? 'gone' : ''}" data-key="${k}">${b.ch}</button>`).join('')}</div>
     <div class="g-hints">
       <button class="btn ghost" data-g="letter">💡 Buchstabe <b>${HINT_LETTER}🪙</b></button>
@@ -1279,9 +1458,17 @@ function gRender(anim) {
 function gCheck() {
   if (G.slots.some(s => !s.ch)) return;
   if (G.slots.map(s => s.ch).join('') === G.word.join('')) {
-    G.won = true; const st = gState(); st.coins += WIN_COINS; st.lvl += 1; saveSettings(); gRender('right');
+    G.won = true; const st = gState();
+    if (G.mode === 'daily') {
+      const d = st.daily, t = todayStr();
+      d.streak = d.last === addDays(t, -1) ? (d.streak || 0) + 1 : 1; d.last = t; d.best = Math.max(d.best || 0, d.streak);
+      G.reward = DAILY_COINS + (d.streak % 7 === 0 ? STREAK_BONUS : 0);
+      G.bonusText = d.streak % 7 === 0 ? `<br>🔥 ${d.streak} Tage am Stück – +${STREAK_BONUS} Bonus!` : `<br>🔥 Serie: ${d.streak} ${d.streak === 1 ? 'Tag' : 'Tage'}`;
+      st.coins += G.reward;
+    } else { G.reward = WIN_COINS; st.coins += WIN_COINS; st.lvl += 1; }
+    gSave(); gRender('right');
   } else {
-    const st = gState(), lost = Math.min(WRONG_COST, st.coins); st.coins -= lost; saveSettings();
+    const st = gState(), lost = Math.min(WRONG_COST, st.coins); st.coins -= lost; gSave();
     gRender('wrong'); if (lost) toast(`Falsch! −${lost} 🪙`);
   }
 }
@@ -1298,7 +1485,8 @@ function gClick(e) {
   } else if (act) {
     const st = gState(), a = act.dataset.g;
     if (a === 'next') { gNew(); gRender(); return; }
-    if (a === 'reset') { if (confirm('Wirklich alle Rätsel nochmal von vorn spielen?')) { st.lvl = 0; saveSettings(); gNew(); gRender(); } return; }
+    if (a === 'mode-main' || a === 'mode-daily') { gMode = a.slice(5); gNew(); gRender(); return; }
+    if (a === 'reset') { if (confirm('Wirklich alle Rätsel nochmal von vorn spielen?')) { st.lvl = 0; gSave(); gNew(); gRender(); } return; }
     const cost = a === 'letter' ? HINT_LETTER : HINT_REMOVE;
     if (st.coins < cost) { toast('Nicht genug Münzen – löse ein Rätsel 🪙'); return; }
     if (a === 'letter') {
@@ -1317,7 +1505,7 @@ function gClick(e) {
       if (!cand.length) { toast('Es sind nur noch passende Buchstaben übrig'); return; }
       cand.slice(0, 2).forEach(b => { b.gone = true; });
     }
-    st.coins -= cost; saveSettings(); gRender(); gCheck();
+    st.coins -= cost; gSave(); gRender(); gCheck();
   }
 }
 $('#gameBtn').addEventListener('click', openGame);
@@ -1328,8 +1516,9 @@ function renderHint() {
   if (!S.todayHint) { el.classList.add('hidden'); return; }
   const t = todayStr(), hr = new Date().getHours();
   const greet = hr < 5 ? 'Gute Nacht' : hr < 11 ? 'Guten Morgen' : hr < 18 ? 'Hallo' : 'Guten Abend';
-  const evs = live(D.events).filter(e => e.date === t).sort(byTime);
+  const evs = eventsOn(t);
   const tds = live(D.todos).filter(x => !x.done && x.due && x.due <= t);
+  const cds = countdowns();
   const parts = [];
   if (evs.length) {
     const nowHM = `${pad(new Date().getHours())}:${pad(new Date().getMinutes())}`;
@@ -1338,7 +1527,7 @@ function renderHint() {
     parts.push(next ? `${cnt} – ${next.allDay || !next.start ? '' : (next.start <= nowHM ? 'jetzt ' : next.start + ' ')}${next.title}` : `${cnt} – alle vorbei`);
   }
   if (tds.length) parts.push(`${tds.length} ${tds.length === 1 ? 'Aufgabe' : 'Aufgaben'} fällig`);
-  el.innerHTML = `<div class="orb"></div><div><b>${greet}, Lena ✨</b><span>${esc(parts.join(' · ') || 'Heute steht nichts an. Genieß den Tag!')}</span></div>`;
+  el.innerHTML = `<div class="orb"></div><div><b>${greet}, Lena ✨</b><span>${esc(parts.join(' · ') || 'Heute steht nichts an. Genieß den Tag!')}</span>${cds.length ? `<div class="cd-list">${cds.map(c => `<span class="cd-chip">⏳ ${esc(c.e.title)} ${c.n === 0 ? 'ist heute 🎉' : c.n === 1 ? 'ist morgen' : `in ${c.n} Tagen`}</span>`).join('')}</div>` : ''}</div>`;
   el.classList.remove('hidden');
 }
 $('#todayHint').addEventListener('click', () => { goToday(); setTab('cal'); });
@@ -1386,11 +1575,24 @@ function renderSettings(focus) {
       <div class="field"><span>Glas-Effekt</span><input type="range" id="sGlass" min="0.15" max="0.8" step="0.01" value="${S.glass}"><div class="hint">Links: durchsichtiger · Rechts: kräftiger</div></div>
       <div class="field"><span>Schriftgröße</span>${seg('font', [['klein', 'Klein'], ['normal', 'Normal'], ['gross', 'Groß']])}</div>
     </div>
+    <div class="group"><h3>Tägliche Mitteilungen</h3>
+      <div class="box">
+        ${toggleRow('sMorning', 'Guten-Morgen-Gruß', 'Jeden Morgen eine kleine Nachricht', S.morning)}
+        <div class="row ${S.morning ? '' : 'hidden'}" id="sMorningRow"><div class="lbl"><b>Uhrzeit</b></div><input type="time" id="sMorningTime" value="${esc(S.morningTime)}" style="width:auto"></div>
+        ${toggleRow('sDiary', 'Tagebuch-Erinnerung', 'Nur an Tagen ohne Eintrag', S.diary)}
+        <div class="row ${S.diary ? '' : 'hidden'}" id="sDiaryRow"><div class="lbl"><b>Uhrzeit</b></div><input type="time" id="sDiaryTime" value="${esc(S.diaryTime)}" style="width:auto"></div>
+      </div>
+      <p class="hint">Gilt für dieses Gerät. Kommt meist auf ein paar Minuten genau.</p>
+    </div>
     <div class="group"><h3>Erinnerungen</h3>
       <label class="field"><span>Termine – Standard</span><select id="sRemDef">${remindOptions(REMIND_OPTS, S.remindDefault)}</select></label>
       <label class="field"><span>To-Dos – Standard</span><select id="sTodoRem">${remindOptions(TODO_REMIND_OPTS, S.todoRemind)}</select></label>
       <label class="field"><span>To-Dos – Uhrzeit</span><input type="time" id="sTodoTime" value="${esc(S.todoRemindTime)}"></label>
       <p class="hint">Gilt für neue Einträge. Bei jedem Termin und jeder Aufgabe kannst du es einzeln ändern. Erinnerungen kommen als Mitteilung, meist auf ein paar Minuten genau.</p>
+    </div>
+    <div class="group"><h3>App-Icon</h3>
+      <p class="hint" style="margin-top:0">Das Icon wählst du beim Hinzufügen zum Home-Bildschirm. So änderst du es: App vom Home-Bildschirm entfernen → <b>${location.host || 'die App-Adresse'}</b> in Safari öffnen → Icon aussuchen → wieder hinzufügen. Deine Einträge bleiben bei GitHub, nur den Token musst du danach neu eintragen.</p>
+      <div class="icon-pick" style="opacity:.55;pointer-events:none">${iconPicker()}</div>
     </div>
     <div class="group"><h3>Kalender</h3>
       <div class="field"><span>Woche beginnt am</span>${seg('weekStart', [[1, 'Montag'], [0, 'Sonntag']])}</div>
@@ -1448,6 +1650,11 @@ function renderSettings(focus) {
       await reg.showNotification('Lenas Tagebuch', { body: 'So sieht eine Update-Nachricht aus ✨', icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: 'test' });
     } catch { toast('Test hat nicht geklappt'); }
   });
+  const prefChange = () => { saveSettings(); pushPrefsSave(); };
+  $('#sMorning', sh).addEventListener('change', e => { S.morning = e.target.checked; $('#sMorningRow', sh).classList.toggle('hidden', !S.morning); prefChange(); });
+  $('#sDiary', sh).addEventListener('change', e => { S.diary = e.target.checked; $('#sDiaryRow', sh).classList.toggle('hidden', !S.diary); prefChange(); });
+  $('#sMorningTime', sh).addEventListener('change', e => { if (e.target.value) { S.morningTime = e.target.value; prefChange(); } });
+  $('#sDiaryTime', sh).addEventListener('change', e => { if (e.target.value) { S.diaryTime = e.target.value; prefChange(); } });
   $('#sRemDef', sh).addEventListener('change', e => { S.remindDefault = Number(e.target.value); saveSettings(); });
   $('#sTodoRem', sh).addEventListener('change', e => { S.todoRemind = e.target.value; saveSettings(); });
   $('#sTodoTime', sh).addEventListener('change', e => { if (e.target.value) { S.todoRemindTime = e.target.value; saveSettings(); } });
@@ -1490,12 +1697,12 @@ function b64dec(b64) {
 function clean(d) {
   const limit = now() - 90 * 864e5; // Lösch-Markierungen nach 90 Tagen entfernen
   const f = l => l.filter(x => !(x.deleted && (x.updatedAt || 0) < limit));
-  return { notes: f(d.notes), events: f(d.events), todos: f(d.todos) };
+  return { notes: f(d.notes), events: f(d.events), todos: f(d.todos), state: f(d.state || []) };
 }
 function mergeData(a, b) {
   if (!b) return clean(a);
   const out = {};
-  for (const k of ['notes', 'events', 'todos']) {
+  for (const k of ['notes', 'events', 'todos', 'state']) {
     const m = new Map();
     for (const x of [...(a[k] || []), ...(b[k] || [])]) {
       if (!x || !x.id) continue;
@@ -1508,7 +1715,7 @@ function mergeData(a, b) {
 }
 function sig(d) {
   const s = l => [...l].sort((a, b) => a.id < b.id ? -1 : 1).map(x => x.id + ':' + (x.updatedAt || 0) + (x.deleted ? 'x' : '')).join(',');
-  return s(d.notes) + '|' + s(d.events) + '|' + s(d.todos);
+  return s(d.notes) + '|' + s(d.events) + '|' + s(d.todos) + '|' + s(d.state || []);
 }
 async function gh(method, body, accept) {
   const url = `${API}/repos/${encodeURIComponent(S.owner)}/${encodeURIComponent(S.repo)}/contents/${FILE}`;
@@ -1620,6 +1827,23 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 window.addEventListener('online', () => { syncErr = null; if (isConfigured()) setTimeout(() => sync(false), 300); });
 setInterval(() => { if (document.visibilityState === 'visible' && isConfigured() && !LOCKED) sync(false); }, 30 * 1000);
 
+/* ================= App-Icon ================= */
+const ICONS = { blau: 'Blau', rosa: 'Rosa', lila: 'Lila', mint: 'Mint', gold: 'Gold', rot: 'Rot', herz: 'Herz', mond: 'Mond', stern: 'Stern', nacht: 'Nacht' };
+const iconSrc = (k, size = 180) => `icons/ic-${ICONS[k] ? k : 'blau'}-${size}.png`;
+function applyIcon() {
+  const src = iconSrc(S.icon);
+  $('link[rel="apple-touch-icon"]').setAttribute('href', src);
+  $$('.gate-card > img').forEach(i => { i.src = src; });
+}
+const iconPicker = () => Object.entries(ICONS).map(([k, n]) => `<button type="button" class="${S.icon === k ? 'on' : ''}" data-icon="${k}" aria-label="${n}"><img src="${iconSrc(k)}" alt=""></button>`).join('');
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-icon]'); if (!b) return;
+  S.icon = b.dataset.icon; saveSettings(); applyIcon();
+  $$('[data-icon]').forEach(x => x.classList.toggle('on', x.dataset.icon === S.icon));
+});
+$('#gateIcons').innerHTML = iconPicker();
+applyIcon();
+
 /* ================= Installations-Sperre ================= */
 // Auf Handy/Tablet läuft die App nur, wenn sie vom Home-Bildschirm gestartet wurde.
 const LOCKED = (() => {
@@ -1679,12 +1903,29 @@ async function editPushFile(change) {
 }
 const deviceName = () => { const ua = navigator.userAgent;
   return /iphone/i.test(ua) ? 'iPhone' : (/ipad/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) ? 'iPad' : 'Gerät'; };
+const pushPrefs = () => ({ morning: !!S.morning, morningTime: S.morningTime, diary: !!S.diary, diaryTime: S.diaryTime, tz: TZ });
 async function savePushSub(sub) {
   const j = sub.toJSON();
   if (!S.deviceId) S.deviceId = uid();
+  const prefs = pushPrefs();
   await editPushFile(list => [...list.filter(x => x.id !== S.deviceId && x.endpoint !== j.endpoint),
-    { id: S.deviceId, device: deviceName(), endpoint: j.endpoint, keys: j.keys, added: new Date().toISOString() }]);
-  S.pushOn = true; S.pushEndpoint = j.endpoint; saveSettings();
+    { id: S.deviceId, device: deviceName(), endpoint: j.endpoint, keys: j.keys, added: new Date().toISOString(), prefs }]);
+  S.pushOn = true; S.pushEndpoint = j.endpoint; S.pushPrefsSaved = JSON.stringify(prefs); saveSettings();
+}
+// Einstellungen für tägliche Mitteilungen bei GitHub hinterlegen (kurz verzögert, falls mehrere Schalter geändert werden)
+let prefTimer = null;
+function pushPrefsSave() {
+  clearTimeout(prefTimer);
+  prefTimer = setTimeout(async () => {
+    if (!isConfigured() || !S.pushEndpoint || !S.deviceId) return;
+    const prefs = pushPrefs();
+    let found = false;
+    try {
+      await editPushFile(list => list.map(x => { if (x.id !== S.deviceId) return x; found = true; return { ...x, prefs }; }));
+      if (found) { S.pushPrefsSaved = JSON.stringify(prefs); saveSettings(); }
+      else { S.pushEndpoint = ''; saveSettings(); checkPushSub(); }   // Gerät fehlt in der Liste → neu eintragen (mit Einstellungen)
+    } catch { toast('Konnte nicht gespeichert werden – wird später nachgeholt'); }
+  }, 1200);
 }
 async function enablePush() {
   const perm = await Notification.requestPermission(); // muss direkt nach dem Antippen kommen
@@ -1702,6 +1943,7 @@ async function checkPushSub() {
     const reg = await navigator.serviceWorker.ready;
     const sub = await reg.pushManager.getSubscription();
     if (sub && sub.endpoint !== S.pushEndpoint) await savePushSub(sub);
+    else if (S.pushEndpoint && S.pushPrefsSaved !== JSON.stringify(pushPrefs())) pushPrefsSave();
   } catch {}
 }
 // ---- Pflicht: ohne erlaubte Mitteilungen keine App ----
@@ -1809,6 +2051,8 @@ if (hasNew && S.tab !== 'updates') {
 render(); setSyncState();
 if (isConfigured() && !LOCKED) sync(false);
 if (!LOCKED) setTimeout(checkPushGate, 300);
+if (!LOCKED) setTimeout(() => { if (!D.state.some(x => x.id === 'game')) gState(); }, 4000);   // alten Spielstand übernehmen (nach dem ersten Sync)
+if (!LOCKED && OPEN_NEW) setTimeout(() => { if (!document.body.classList.contains('sheet-open')) { setTab('notes'); openNote(); } }, 1400);
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {}));
 }
