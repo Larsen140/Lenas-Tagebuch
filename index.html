@@ -132,12 +132,12 @@ button,a,input,label{touch-action:manipulation}
 #syncBtn.error .badge{display:block}
 #syncBtn.off{opacity:.55}
 
-.today{padding:14px 16px;margin-bottom:16px;display:flex;gap:12px;align-items:center;cursor:pointer;animation:fadeUp .4s}
-.today .orb{width:38px;height:38px;flex:none;border-radius:50%;
+#todayHint{padding:14px 16px;margin-bottom:16px;display:flex;gap:12px;align-items:center;cursor:pointer;animation:fadeUp .4s}
+#todayHint .orb{width:38px;height:38px;flex:none;border-radius:50%;
   background:radial-gradient(circle at 50% 50%,#fff 0%,var(--a3) 18%,var(--a2) 38%,var(--a1) 60%,var(--a4) 100%);
   box-shadow:0 0 18px var(--a2)}
-.today b{display:block;font-size:.98em}
-.today span{color:var(--muted);font-size:.86em}
+#todayHint b{display:block;font-size:.98em}
+#todayHint span{color:var(--muted);font-size:.86em}
 
 .tab{display:none}
 .tab.active{display:block;animation:tabIn .42s cubic-bezier(.2,.9,.2,1) both}
@@ -370,7 +370,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;heigh
 .tab.enter :is(.card,.empty):nth-child(n+13){--i:12}
 .check.pop{animation:pop .4s cubic-bezier(.34,1.56,.64,1)}
 .cal-day.sel{animation:selPop .35s cubic-bezier(.34,1.56,.64,1)}
-.today .orb{animation:orbPulse 4s ease-in-out infinite}
+#todayHint .orb{animation:orbPulse 4s ease-in-out infinite}
 body.sheet-open .app{transform:scale(.955);filter:brightness(.8);opacity:.9}
 .sheet{transition:transform .5s cubic-bezier(.22,1.2,.36,1)}
 /* Flüssigglas-Blase in der Tab-Leiste */
@@ -536,12 +536,12 @@ img.miss{opacity:.35}
 .b2{--c:var(--bu2);width:80vmax;height:65vmax;top:-34vmax;bottom:auto;right:-30vmax}
 .b3{--c:var(--bu3);width:70vmax;height:50vmax;top:-6vmax;right:-10vmax;opacity:calc(var(--blob-op)*.7)}
 .b4{--c:var(--b4);width:80vmax;height:60vmax;bottom:-40vmax;left:-20vmax;opacity:calc(var(--blob-op)*.45)}
-.blob{filter:blur(18px)}
+
 .bg::before{content:'';position:absolute;left:-10%;right:-10%;top:0;height:80vh;z-index:0;opacity:var(--au-op,.9);will-change:transform;
   background:radial-gradient(55% 42% at 12% 18%,color-mix(in srgb,var(--b1) 60%,transparent),transparent 70%),
     radial-gradient(48% 38% at 88% 10%,color-mix(in srgb,var(--bu3) 50%,transparent),transparent 70%),
     radial-gradient(60% 40% at 62% 42%,color-mix(in srgb,var(--bu2) 46%,transparent),transparent 72%);
-  filter:blur(12px);animation:auroraShift 20s ease-in-out infinite alternate}
+  animation:auroraShift 20s ease-in-out infinite alternate}
 :root[data-theme="light"] .bg{--au-op:.5}
 @keyframes auroraShift{0%{transform:translate3d(-3%,0,0) scale(1)}50%{transform:translate3d(2%,2%,0) scale(1.06)}100%{transform:translate3d(4%,-1%,0) scale(1.02)}}
 
@@ -553,14 +553,14 @@ h1{font-family:var(--hfont);font-size:2.1em;font-weight:700;letter-spacing:-.025
 .icon-btn.glass{background:var(--glass);border:1px solid var(--glass-border);box-shadow:none}
 
 /* Heute-Karte */
-.today{padding:18px 18px 16px;border-radius:26px;margin-bottom:12px;
+#todayHint{padding:18px 18px 16px;border-radius:26px;margin-bottom:12px;
   background:linear-gradient(135deg,color-mix(in srgb,var(--a1) 22%,transparent),color-mix(in srgb,var(--au2) 14%,transparent) 60%,color-mix(in srgb,var(--au3) 12%,transparent)),var(--glass);
   border:1px solid color-mix(in srgb,var(--a2) 28%,var(--glass-border))}
-.today .orb{display:none}
-.today .lbl{display:block;font-size:.74em;font-weight:700;letter-spacing:.12em;color:var(--a1);margin-bottom:5px}
-:root[data-theme="dark"] .today .lbl{color:var(--a2)}
-.today b{font-family:var(--hfont);font-size:1.18em;font-weight:600;line-height:1.25;word-break:break-word}
-.today span{display:block;margin-top:4px}
+#todayHint .orb{display:none}
+#todayHint .lbl{display:block;font-size:.74em;font-weight:700;letter-spacing:.12em;color:var(--a1);margin-bottom:5px}
+:root[data-theme="dark"] #todayHint .lbl{color:var(--a2)}
+#todayHint b{font-family:var(--hfont);font-size:1.18em;font-weight:600;line-height:1.25;word-break:break-word}
+#todayHint span{display:block;margin-top:4px}
 .cd-list{margin-top:10px}
 .cd-chip{background:color-mix(in srgb,var(--au2) 22%,transparent)}
 
@@ -589,19 +589,30 @@ h1{font-family:var(--hfont);font-size:2.1em;font-weight:700;letter-spacing:-.025
 .fab{background:var(--grad);box-shadow:0 8px 28px color-mix(in srgb,var(--a1) 55%,transparent),0 0 0 1px rgba(255,255,255,.18) inset}
 
 /* Schwebende Tab-Leiste */
-.tab-pill{display:none!important}
+
 .tabbar{width:min(calc(100% - 44px),420px);padding:7px;gap:0;bottom:calc(env(safe-area-inset-bottom) + 32px);
   background:var(--bar);-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);
   border:1px solid var(--glass-border);box-shadow:0 12px 36px rgba(0,0,20,.35)}
-.tabbar button{font-size:0;gap:0;padding:0;height:50px;display:grid;place-items:center;border-radius:50%;color:var(--muted);isolation:isolate}
-.tabbar svg{width:23px;height:23px;transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.tabbar button{font-size:0;gap:2px;padding:0;height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:18px;color:var(--muted);transition:color .3s}
+.tabbar svg{width:23px;height:23px;flex:none;transition:transform .45s cubic-bezier(.34,1.56,.64,1),width .3s,height .3s}
 .tabbar button.active{color:#fff!important;box-shadow:none;background:none}
-.tabbar button.active::before{content:'';position:absolute;z-index:-1;top:0;left:50%;width:50px;height:50px;margin-left:-25px;border-radius:50%;
+.tabbar button.active{font-size:9.5px;font-weight:700;letter-spacing:.01em;line-height:1}
+.tabbar button.active svg{width:20px;height:20px;transform:translateY(-1px)}
+.tab-pill{top:7px;height:50px;border-radius:18px;background:var(--grad);
+  box-shadow:0 0 22px color-mix(in srgb,var(--a1) 60%,transparent),inset 0 1px 0 rgba(255,255,255,.35);
+  transition:transform .5s cubic-bezier(.34,1.3,.5,1),width .4s cubic-bezier(.34,1.3,.5,1)}
+.tabbar button.active::before{content:none;position:absolute;z-index:-1;top:0;left:50%;width:50px;height:50px;margin-left:-25px;border-radius:50%;
   background:var(--grad);box-shadow:0 0 22px color-mix(in srgb,var(--a1) 65%,transparent),inset 0 1px 0 rgba(255,255,255,.35);
   animation:tbPop .4s cubic-bezier(.34,1.56,.64,1)}
 .tabbar button:active svg{transform:scale(.85)}
+body:not([data-tab="notes"]) #todayHint{display:none!important}
+h1.swap{animation:titleIn .4s cubic-bezier(.2,.9,.2,1),shimmer 7s linear .4s infinite}
+@keyframes titleIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* Inhalt läuft unten weich unter der Tab-Leiste aus */
+body::after{content:'';position:fixed;left:0;right:0;bottom:0;height:calc(env(safe-area-inset-bottom) + 118px);z-index:28;pointer-events:none;
+  background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--base) 88%,transparent) 62%,var(--base))}
 @keyframes tbPop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
-.tab-dot{top:4px;right:calc(50% - 22px)}
+.tab-dot{top:6px;right:calc(50% - 16px)}
 .fab{bottom:calc(env(safe-area-inset-bottom) + 108px)}
 .watermark{font-size:9.5px;letter-spacing:.2em}
 @media (prefers-reduced-motion:reduce){.tabbar button.active::before{animation:none}}
@@ -757,7 +768,7 @@ h1{font-family:var(--hfont);font-size:2.1em;font-weight:700;letter-spacing:-.025
   </button>
   <button data-tab="bucket" aria-label="Bucket List">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></svg>
-    Bucket List
+    Bucket
   </button>
   <button data-tab="updates" aria-label="Updates">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9Z"/><path d="M19 15l.8 1.9 1.9.8-1.9.8L19 20.4l-.8-1.9-1.9-.8 1.9-.8Z"/></svg>
@@ -802,7 +813,7 @@ h1{font-family:var(--hfont);font-size:2.1em;font-weight:700;letter-spacing:-.025
 'use strict';
 
 /* ================= Helfer ================= */
-const APP_VERSION = '1.42'; // interne Nummer nur zum Erkennen von Updates – bei JEDEM Upload erhöhen
+const APP_VERSION = '1.43'; // interne Nummer nur zum Erkennen von Updates – bei JEDEM Upload erhöhen
 // Wurde die App über eine Benachrichtigung geöffnet? (vor dem Aufräumen der Adresse merken)
 const OPEN_TAB = new URLSearchParams(location.search).get('open') || (location.hash === '#updates' ? 'updates' : null);
 const OPEN_DAY = new URLSearchParams(location.search).get('day');
@@ -813,7 +824,10 @@ const CHANGELOG = [
     ['neu', 'Neuer Tab „Bucket List“ 🏁 für alles, was du im Leben einmal erleben willst – mit Kategorien, Fortschritt und Ideen'],
     ['neu', 'Komplett neues Design „Aurora“ ✦ mit leuchtendem Nordlicht-Hintergrund in mehreren Farben'],
     ['neu', 'Neue Heute-Karte oben und Zahlen auf einen Blick: Einträge, offene To-Dos und deine Schreib-Serie 🔥'],
-    ['besser', 'Schwebende Tab-Leiste mit leuchtendem Symbol, neue Schrift für Überschriften'],
+    ['besser', 'Schwebende Tab-Leiste: die Leucht-Kapsel gleitet zum gewählten Tab und zeigt seinen Namen'],
+    ['besser', 'Jeder Tab hat oben seine eigene Überschrift, die Heute-Karte steht auf der Startseite – so ist überall mehr Platz'],
+    ['besser', 'Hintergrund läuft flüssiger, Inhalte blenden unten sanft unter der Tab-Leiste aus'],
+    ['fix', 'Im Kalender war die erste Woche zu hoch, weil der heutige Tag falsch dargestellt wurde'],
     ['besser', 'Notizen zeigen jetzt „Heute“ und „Gestern“ statt nur dem Datum'] ] },
   { v: '1.18', date: '2026-11-30', items: [
     ['neu', 'Münchner Schulferien und Feiertage sind jetzt im Kalender markiert 🏖️🎉'],
@@ -1020,6 +1034,7 @@ function autogrow(ta) { const f = () => { ta.style.height = 'auto'; ta.style.hei
 
 /* ================= Tabs ================= */
 const TAB_ORDER = ['notes', 'cal', 'todo', 'bucket', 'updates', 'settings'];
+const TAB_TITLES = { notes: 'Hey Lena ✦', cal: 'Kalender', todo: 'To-Do', bucket: 'Bucket List', updates: 'Updates', settings: 'Optionen' };
 let curTab = null;
 function movePill(animate) {
   const btn = $(`.tabbar button[data-tab="${S.tab}"]`), pill = $('.tab-pill');
@@ -1048,6 +1063,9 @@ function setTab(t, quiet) {
   updateFab();
   if (t === 'settings' && !$('#tab-settings').children.length) renderSettings();
   if (t === 'updates') { renderUpdates(); S.seenLog = CHANGELOG[0].v; saveSettings(); $('.tabbar').classList.remove('has-new'); }
+  document.body.dataset.tab = t;
+  const h = $('.top h1'), title = TAB_TITLES[t] || TAB_TITLES.notes;
+  if (h.textContent !== title) { h.textContent = title; h.classList.remove('swap'); void h.offsetWidth; h.classList.add('swap'); }
   if (changed && !quiet) stagger($('#tab-' + t));
   if (!quiet) window.scrollTo({ top: 0 });
 }
@@ -1562,9 +1580,9 @@ function renderBucket() {
   const open = all.filter(x => !x.done).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
   const done = all.filter(x => x.done).sort((a, b) => String(b.doneDate || '').localeCompare(String(a.doneDate || '')) || (b.updatedAt - a.updatedAt));
   const pct = all.length ? Math.round(done.length / all.length * 100) : 0;
-  $('#bkHero').innerHTML = `<small class="lbl">FÜRS LEBEN</small><h2>Meine Bucket List</h2>
+  $('#bkHero').innerHTML = `<small class="lbl">FÜRS LEBEN · DEIN FORTSCHRITT</small><h2>${all.length ? `${done.length} von ${all.length} erlebt` : 'Deine Träume ✦'}</h2>
     <div class="bk-prog"><i style="width:${pct}%"></i></div>
-    <span>${all.length ? `<b>${done.length}</b> von ${all.length} erlebt${pct === 100 ? ' – unglaublich! 🏆' : pct >= 50 ? ' – schon über die Hälfte ✨' : ''}` : 'Sammle hier alles, was du im Leben einmal machen willst ✦'}</span>`;
+    <span>${!all.length ? 'Sammle hier alles, was du im Leben einmal machen willst.' : pct === 100 ? 'Alles erlebt – unglaublich! 🏆' : pct >= 50 ? `Schon ${pct} % – über die Hälfte ✨` : open.length === 1 ? 'Noch 1 Traum wartet auf dich' : `Noch ${open.length} Träume warten auf dich`}</span>`;
   $('#bkOpen').innerHTML = open.length ? open.map(bkHtml).join('') :
     emptyHtml(done.length ? 'Alles erlebt! 🎉' : 'Noch leer', done.length ? 'Zeit für neue Träume – schreib oben was rein.' : 'Schreib oben einen Traum rein oder nimm eine Idee von unten.');
   $('#bkDoneWrap').classList.toggle('hidden', !done.length);
@@ -1876,7 +1894,7 @@ function openSettings(focus) { renderSettings(focus); setTab('settings'); }
 function renderSettings(focus) {
   const old = $('#tab-settings'), sh = old.cloneNode(false); // frisches Element = keine doppelten Event-Listener
   old.replaceWith(sh);
-  sh.innerHTML = `<h2 class="section-title" style="margin-top:4px;font-size:1.25em">Einstellungen</h2>
+  sh.innerHTML = `
     <div class="group"><h3>Darstellung</h3>
       <div class="field"><span>Modus</span>${seg('theme', [['system', 'Automatisch'], ['light', 'Hell'], ['dark', 'Dunkel']])}</div>
       <div class="field"><span>Farbe</span>
