@@ -11,6 +11,9 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <title>Lenas Tagebuch</title>
 <script>
 // Hell/Dunkel sofort setzen, damit beim Start nichts schwarz aufblitzt
@@ -501,6 +504,147 @@ img.miss{opacity:.35}
 .icon-pick button.on{outline:3px solid var(--text);outline-offset:3px;transform:scale(1.06)}
 .gate-card .icon-pick{margin:4px 0 18px}
 .gate-card .pick-t{font-size:.85em;font-weight:700;color:var(--muted);margin:14px 0 6px;text-align:left}
+
+/* ================= Aurora-Design (ab 1.19) ================= */
+:root{
+  --hfont:'Space Grotesk',-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif;
+  /* Nordlicht-Farben: Akzent + zwei verwandte Farbtöne */
+  --au2:hsl(from var(--a1) calc(h + 50) s l); --au3:hsl(from var(--a1) calc(h - 28) s l);
+  --bu2:hsl(from var(--b1) calc(h + 50) s l); --bu3:hsl(from var(--b1) calc(h - 28) s l);
+  --grad:linear-gradient(135deg,var(--a4) 0%,var(--a1) 55%,var(--au3) 100%);
+  --radius:22px;
+}
+:root[data-theme="dark"]{
+  --base:color-mix(in srgb,var(--b4) 14%,#04061a); --bg:var(--base);
+  --bg2:color-mix(in srgb,var(--b4) 34%,#060a24); --bg3:color-mix(in srgb,var(--b4) 18%,#05081e);
+  --text:#eef2ff; --muted:rgba(196,210,245,.62);
+  --glass:rgba(255,255,255,calc(var(--glass-alpha) * .17)); --glass-strong:color-mix(in srgb,var(--b4) 14%,rgba(12,16,40,.94));
+  --glass-border:rgba(255,255,255,.12); --glass-hi:rgba(255,255,255,.05);
+  --input:rgba(255,255,255,.06); --shadow:0 10px 30px rgba(0,0,8,.32);
+  --title-grad:linear-gradient(90deg,#fff 0%,#fff 45%,var(--a3) 70%,#fff 100%);
+  --blob-op:.62; --bar:color-mix(in srgb,var(--b4) 16%,rgba(16,22,52,.78));
+}
+:root[data-theme="light"]{
+  --base:color-mix(in srgb,var(--b3) 40%,#f6f8ff); --bg:var(--base);
+  --bg2:color-mix(in srgb,var(--b2) 35%,#f1f5ff); --bg3:color-mix(in srgb,var(--b3) 55%,#fbfcff);
+  --glass:rgba(255,255,255,calc(var(--glass-alpha) + .18)); --glass-border:rgba(255,255,255,.85);
+  --title-grad:linear-gradient(90deg,var(--a4) 0%,var(--a1) 50%,var(--a4) 100%);
+  --blob-op:.32; --bar:rgba(255,255,255,.8);
+}
+.bg{background:linear-gradient(180deg,var(--bg2) 0%,var(--bg3) 38%,var(--base) 70%)}
+.b1{--c:var(--b1);width:90vmax;height:70vmax;top:-38vmax;left:-30vmax}
+.b2{--c:var(--bu2);width:80vmax;height:65vmax;top:-34vmax;bottom:auto;right:-30vmax}
+.b3{--c:var(--bu3);width:70vmax;height:50vmax;top:-6vmax;right:-10vmax;opacity:calc(var(--blob-op)*.7)}
+.b4{--c:var(--b4);width:80vmax;height:60vmax;bottom:-40vmax;left:-20vmax;opacity:calc(var(--blob-op)*.45)}
+.blob{filter:blur(18px)}
+.bg::before{content:'';position:absolute;left:-10%;right:-10%;top:0;height:80vh;z-index:0;opacity:var(--au-op,.9);will-change:transform;
+  background:radial-gradient(55% 42% at 12% 18%,color-mix(in srgb,var(--b1) 60%,transparent),transparent 70%),
+    radial-gradient(48% 38% at 88% 10%,color-mix(in srgb,var(--bu3) 50%,transparent),transparent 70%),
+    radial-gradient(60% 40% at 62% 42%,color-mix(in srgb,var(--bu2) 46%,transparent),transparent 72%);
+  filter:blur(12px);animation:auroraShift 20s ease-in-out infinite alternate}
+:root[data-theme="light"] .bg{--au-op:.5}
+@keyframes auroraShift{0%{transform:translate3d(-3%,0,0) scale(1)}50%{transform:translate3d(2%,2%,0) scale(1.06)}100%{transform:translate3d(4%,-1%,0) scale(1.02)}}
+
+/* Kopfzeile */
+.top{padding:8px 4px 16px}
+.top>div:first-child{display:flex;flex-direction:column-reverse;min-width:0}
+.subtitle{margin:0 0 3px;font-size:.86em;font-weight:500}
+h1{font-family:var(--hfont);font-size:2.1em;font-weight:700;letter-spacing:-.025em;white-space:nowrap}
+.icon-btn.glass{background:var(--glass);border:1px solid var(--glass-border);box-shadow:none}
+
+/* Heute-Karte */
+.today{padding:18px 18px 16px;border-radius:26px;margin-bottom:12px;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--a1) 22%,transparent),color-mix(in srgb,var(--au2) 14%,transparent) 60%,color-mix(in srgb,var(--au3) 12%,transparent)),var(--glass);
+  border:1px solid color-mix(in srgb,var(--a2) 28%,var(--glass-border))}
+.today .orb{display:none}
+.today .lbl{display:block;font-size:.74em;font-weight:700;letter-spacing:.12em;color:var(--a1);margin-bottom:5px}
+:root[data-theme="dark"] .today .lbl{color:var(--a2)}
+.today b{font-family:var(--hfont);font-size:1.18em;font-weight:600;line-height:1.25;word-break:break-word}
+.today span{display:block;margin-top:4px}
+.cd-list{margin-top:10px}
+.cd-chip{background:color-mix(in srgb,var(--au2) 22%,transparent)}
+
+/* Zahlen-Kacheln */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 14px}
+.stat{padding:13px 14px 12px;border-radius:20px;text-align:left;min-width:0;cursor:pointer;
+  background:linear-gradient(150deg,color-mix(in srgb,var(--sc) 20%,transparent),transparent 75%),var(--glass);
+  border:1px solid color-mix(in srgb,var(--sc) 26%,var(--glass-border));transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+.stat:active{transform:scale(.94)}
+.stat i{display:block;font:700 1.65em/1.1 var(--hfont);font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat span{display:block;font-size:.75em;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat.s1{--sc:var(--a1)}.stat.s2{--sc:var(--au2)}.stat.s3{--sc:var(--au3)}
+
+/* Karten & Überschriften */
+.card{border-radius:var(--radius);box-shadow:var(--shadow)}
+.note h3{font-family:var(--hfont);font-weight:600;font-size:1.08em;margin:0 0 5px;letter-spacing:-.01em}
+.note .note-meta{margin-top:9px;justify-content:flex-start;gap:8px}
+.n-cover{margin:-14px -16px 12px}
+.section-title,.cal-title,.sheet-head h2,.rel-head b,.g-win h3,.empty h3,.gate-card h2,.sp-title{font-family:var(--hfont);letter-spacing:-.01em}
+.section-title{font-size:1.15em}
+.search{border-radius:18px}
+.sheet .two{margin:14px 0}
+
+/* Farbverläufe einheitlich */
+.btn,.seg button.on,.mini-add,.step .n,.g-slot.full,.rel-new,.cal-day.sel,.todo.done .check,.switch input:checked+span{background:var(--grad)}
+.fab{background:var(--grad);box-shadow:0 8px 28px color-mix(in srgb,var(--a1) 55%,transparent),0 0 0 1px rgba(255,255,255,.18) inset}
+
+/* Schwebende Tab-Leiste */
+.tab-pill{display:none!important}
+.tabbar{width:min(calc(100% - 44px),420px);padding:7px;gap:0;bottom:calc(env(safe-area-inset-bottom) + 32px);
+  background:var(--bar);-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);
+  border:1px solid var(--glass-border);box-shadow:0 12px 36px rgba(0,0,20,.35)}
+.tabbar button{font-size:0;gap:0;padding:0;height:50px;display:grid;place-items:center;border-radius:50%;color:var(--muted);isolation:isolate}
+.tabbar svg{width:23px;height:23px;transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.tabbar button.active{color:#fff!important;box-shadow:none;background:none}
+.tabbar button.active::before{content:'';position:absolute;z-index:-1;top:0;left:50%;width:50px;height:50px;margin-left:-25px;border-radius:50%;
+  background:var(--grad);box-shadow:0 0 22px color-mix(in srgb,var(--a1) 65%,transparent),inset 0 1px 0 rgba(255,255,255,.35);
+  animation:tbPop .4s cubic-bezier(.34,1.56,.64,1)}
+.tabbar button:active svg{transform:scale(.85)}
+@keyframes tbPop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+.tab-dot{top:4px;right:calc(50% - 22px)}
+.fab{bottom:calc(env(safe-area-inset-bottom) + 108px)}
+.watermark{font-size:9.5px;letter-spacing:.2em}
+@media (prefers-reduced-motion:reduce){.tabbar button.active::before{animation:none}}
+
+/* ---------- Bucket List ---------- */
+.bk-hero{padding:18px 18px 16px;border-radius:26px;margin-bottom:14px;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--au2) 24%,transparent),color-mix(in srgb,var(--a1) 14%,transparent) 55%,color-mix(in srgb,var(--au3) 16%,transparent)),var(--glass);
+  border:1px solid color-mix(in srgb,var(--au2) 30%,var(--glass-border))}
+.bk-hero .lbl{display:block;font-size:.74em;font-weight:700;letter-spacing:.12em;color:var(--a1);margin-bottom:4px}
+:root[data-theme="dark"] .bk-hero .lbl{color:var(--a2)}
+.bk-hero h2{font-family:var(--hfont);font-size:1.5em;margin:0 0 12px;letter-spacing:-.02em}
+.bk-hero>span{display:block;color:var(--muted);font-size:.9em;margin-top:9px}
+.bk-hero>span b{color:var(--text);font-family:var(--hfont)}
+.bk-prog{height:10px;border-radius:10px;background:color-mix(in srgb,var(--text) 10%,transparent);overflow:hidden}
+.bk-prog i{display:block;height:100%;min-width:10px;border-radius:10px;background:linear-gradient(90deg,var(--a1),var(--au2),var(--au3));
+  box-shadow:0 0 14px color-mix(in srgb,var(--au2) 60%,transparent);transition:width .8s cubic-bezier(.2,.9,.2,1)}
+.bk{display:flex;gap:14px;align-items:center;overflow:hidden}
+.bk-ck{position:relative;width:46px;height:46px;flex:none;border-radius:16px;display:grid;place-items:center;font-size:22px;
+  background:color-mix(in srgb,var(--au2) 16%,var(--input));border:1px solid var(--glass-border);transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.bk-ck:active{transform:scale(.85)}
+.bk-ck svg{position:absolute;right:-5px;bottom:-5px;width:20px;height:20px;padding:3px;border-radius:50%;color:#fff;background:var(--grad);opacity:0;transform:scale(.4);transition:.3s cubic-bezier(.34,1.56,.64,1)}
+.bk.done .bk-ck svg,.bk.wow .bk-ck svg{opacity:1;transform:none}
+.bk.done .bk-ck{background:color-mix(in srgb,var(--a1) 22%,var(--input))}
+.bk-main{flex:1;min-width:0;cursor:pointer}
+.bk-main b{display:block;font-weight:600;line-height:1.3;word-break:break-word}
+.bk-main small{display:block;color:var(--muted);font-size:.8em;margin-top:3px}
+.bk-main p{margin:6px 0 0;color:var(--muted);font-size:.88em;line-height:1.4;word-break:break-word}
+.bk.wow{animation:bkWow .65s cubic-bezier(.34,1.56,.64,1)}
+@keyframes bkWow{0%{transform:none}40%{transform:scale(1.04);box-shadow:0 0 30px color-mix(in srgb,var(--au2) 60%,transparent)}100%{transform:none}}
+.bk-burst{position:absolute;left:30px;top:50%;font-size:20px;letter-spacing:4px;pointer-events:none;animation:bkBurst 1.1s ease-out forwards}
+@keyframes bkBurst{from{opacity:1;transform:translateY(-50%) scale(.6)}to{opacity:0;transform:translateY(-160%) scale(1.3)}}
+.bk-ideas{display:flex;flex-wrap:wrap;gap:8px}
+.bk-idea{display:inline-flex;align-items:center;gap:6px;padding:9px 12px;border-radius:999px;font-size:.88em;font-weight:500;text-align:left;
+  background:var(--glass);border:1px dashed color-mix(in srgb,var(--au2) 45%,var(--glass-border));transition:transform .2s}
+.bk-idea:active{transform:scale(.94)}
+.bk-idea i{font-style:normal;font-weight:700;color:var(--a1)}
+:root[data-theme="dark"] .bk-idea i{color:var(--a2)}
+#bkIdeas{margin-bottom:10px}
+.bk-cats{display:flex;flex-wrap:wrap;gap:8px}
+.bk-cats button{display:inline-flex;align-items:center;gap:6px;padding:9px 13px;border-radius:14px;font-size:.9em;font-weight:600;
+  background:var(--input);border:1px solid var(--glass-border);color:var(--muted);transition:.2s}
+.bk-cats button i{font-style:normal}
+.bk-cats button.on{color:#fff;background:var(--grad);border-color:transparent;box-shadow:0 4px 14px color-mix(in srgb,var(--a1) 40%,transparent)}
 </style>
 </head>
 <body>
@@ -518,7 +662,7 @@ img.miss{opacity:.35}
 <div class="app">
   <header class="top">
     <div>
-      <h1>Lenas Tagebuch</h1>
+      <h1>Hey Lena ✦</h1>
       <div class="subtitle" id="subtitle"></div>
     </div>
     <div class="top-actions">
@@ -536,6 +680,7 @@ img.miss{opacity:.35}
 
   <main>
     <section id="tab-notes" class="tab">
+      <div id="stats" class="stats"></div>
       <div class="search glass">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <input id="noteSearch" type="search" placeholder="Notizen durchsuchen" autocomplete="off" autocorrect="off">
@@ -575,6 +720,16 @@ img.miss{opacity:.35}
         <div id="todoDone"></div>
       </div>
     </section>
+    <section id="tab-bucket" class="tab">
+      <div class="bk-hero glass" id="bkHero"></div>
+      <form id="quickBucket" class="search glass" autocomplete="off">
+        <input id="quickBucketInput" placeholder="Was willst du einmal erleben?" enterkeyhint="done" maxlength="200">
+        <button class="mini-add" type="submit" aria-label="Hinzufügen">+</button>
+      </form>
+      <div id="bkOpen"></div>
+      <div id="bkDoneWrap"><h2 class="section-title">Schon erlebt ✓</h2><div id="bkDone"></div></div>
+      <div id="bkIdeas"></div>
+    </section>
     <section id="tab-settings" class="tab"></section>
     <section id="tab-updates" class="tab">
       <div id="updatesList"></div>
@@ -588,23 +743,27 @@ img.miss{opacity:.35}
 
 <nav class="tabbar glass">
   <span class="tab-pill" aria-hidden="true"></span>
-  <button data-tab="notes">
+  <button data-tab="notes" aria-label="Notizen">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
     Notizen
   </button>
-  <button data-tab="cal">
+  <button data-tab="cal" aria-label="Kalender">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
     Kalender
   </button>
-  <button data-tab="todo">
+  <button data-tab="todo" aria-label="To-Do">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 6 2 2 4-4"/><path d="m3 14 2 2 4-4"/><path d="M13 6h8M13 14h8M13 20h8"/></svg>
     To-Do
   </button>
-  <button data-tab="updates">
+  <button data-tab="bucket" aria-label="Bucket List">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></svg>
+    Bucket List
+  </button>
+  <button data-tab="updates" aria-label="Updates">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9Z"/><path d="M19 15l.8 1.9 1.9.8-1.9.8L19 20.4l-.8-1.9-1.9-.8 1.9-.8Z"/></svg>
     Updates<i class="tab-dot"></i>
   </button>
-  <button data-tab="settings">
+  <button data-tab="settings" aria-label="Optionen">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
     Optionen
   </button>
@@ -643,13 +802,19 @@ img.miss{opacity:.35}
 'use strict';
 
 /* ================= Helfer ================= */
-const APP_VERSION = '1.40'; // interne Nummer nur zum Erkennen von Updates – bei JEDEM Upload erhöhen
+const APP_VERSION = '1.42'; // interne Nummer nur zum Erkennen von Updates – bei JEDEM Upload erhöhen
 // Wurde die App über eine Benachrichtigung geöffnet? (vor dem Aufräumen der Adresse merken)
 const OPEN_TAB = new URLSearchParams(location.search).get('open') || (location.hash === '#updates' ? 'updates' : null);
 const OPEN_DAY = new URLSearchParams(location.search).get('day');
 const OPEN_NEW = new URLSearchParams(location.search).get('new') === '1';
 // Bei jedem Update oben einen Eintrag ergänzen. Typ: 'neu' | 'besser' | 'fix'
 const CHANGELOG = [
+  { v: '1.19', date: '2026-12-06', items: [
+    ['neu', 'Neuer Tab „Bucket List“ 🏁 für alles, was du im Leben einmal erleben willst – mit Kategorien, Fortschritt und Ideen'],
+    ['neu', 'Komplett neues Design „Aurora“ ✦ mit leuchtendem Nordlicht-Hintergrund in mehreren Farben'],
+    ['neu', 'Neue Heute-Karte oben und Zahlen auf einen Blick: Einträge, offene To-Dos und deine Schreib-Serie 🔥'],
+    ['besser', 'Schwebende Tab-Leiste mit leuchtendem Symbol, neue Schrift für Überschriften'],
+    ['besser', 'Notizen zeigen jetzt „Heute“ und „Gestern“ statt nur dem Datum'] ] },
   { v: '1.18', date: '2026-11-30', items: [
     ['neu', 'Münchner Schulferien und Feiertage sind jetzt im Kalender markiert 🏖️🎉'],
     ['neu', 'Tippst du auf so einen Tag, siehst du, welche Ferien oder welcher Feiertag es ist'],
@@ -742,7 +907,7 @@ function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch
 function normalize(d) {
   d = (d && typeof d === 'object') ? d : {};
   const arr = a => Array.isArray(a) ? a.filter(x => x && typeof x === 'object' && x.id) : [];
-  return { notes: arr(d.notes), events: arr(d.events), todos: arr(d.todos), state: arr(d.state) };
+  return { notes: arr(d.notes), events: arr(d.events), todos: arr(d.todos), state: arr(d.state), bucket: arr(d.bucket) };
 }
 
 const GH_OWNER = 'Larsen140', GH_REPO = 'lenas-tagebuch-daten'; // fest eingestellt
@@ -854,7 +1019,7 @@ const seg = (key, opts) => `<div class="seg" data-seg="${key}">${opts.map(([v, l
 function autogrow(ta) { const f = () => { ta.style.height = 'auto'; ta.style.height = (ta.scrollHeight + 2) + 'px'; }; ta.addEventListener('input', f); setTimeout(f, 30); }
 
 /* ================= Tabs ================= */
-const TAB_ORDER = ['notes', 'cal', 'todo', 'updates', 'settings'];
+const TAB_ORDER = ['notes', 'cal', 'todo', 'bucket', 'updates', 'settings'];
 let curTab = null;
 function movePill(animate) {
   const btn = $(`.tabbar button[data-tab="${S.tab}"]`), pill = $('.tab-pill');
@@ -901,6 +1066,7 @@ function renderUpdates() {
 $('#fab').addEventListener('click', () => {
   if (S.tab === 'notes') openNote();
   else if (S.tab === 'cal') { if (isPastDay(selDay)) toast('Dieser Tag ist vorbei'); else openEvent(null, selDay); }
+  else if (S.tab === 'bucket') openBucket();
   else openTodo();
 });
 
@@ -1007,9 +1173,26 @@ function renderMemory(q) {
     <div><small>${label}</small><b>${esc(n.title || (n.body || '').slice(0, 60) || 'Ein Eintrag mit Bildern')}</b></div></div>`).join('');
 }
 $('#memory').addEventListener('click', e => { const c = e.target.closest('[data-id]'); if (c) openNote(c.dataset.id); });
+const relDay = d => { const t = todayStr(); return d === t ? 'Heute' : d === addDays(t, -1) ? 'Gestern' : fmtShort(d); };
+function writeStreak() {   // Tage hintereinander mit Eintrag (heute oder bis gestern)
+  const days = new Set(live(D.notes).map(n => n.date).filter(Boolean));
+  let d = todayStr(), n = 0;
+  if (!days.has(d)) d = addDays(d, -1);
+  while (days.has(d)) { n++; d = addDays(d, -1); }
+  return n;
+}
+function renderStats(q) {
+  const el = $('#stats');
+  if (q) { el.innerHTML = ''; return; }
+  const notes = live(D.notes).length, open = live(D.todos).filter(x => !x.done).length, st = writeStreak();
+  el.innerHTML = `<button class="stat s1" data-st="new"><i>${notes}</i><span>${notes === 1 ? 'Eintrag' : 'Einträge'}</span></button>
+    <button class="stat s2" data-st="todo"><i>${open}</i><span>To-Dos offen</span></button>
+    <button class="stat s3" data-st="new"><i>${st ? '🔥 ' : ''}${st}</i><span>${st === 1 ? 'Tag Serie' : 'Tage Serie'}</span></button>`;
+}
+$('#stats').addEventListener('click', e => { const b = e.target.closest('[data-st]'); if (!b) return; if (b.dataset.st === 'todo') setTab('todo'); else openNote(); });
 function renderNotes() {
   const q = noteQuery.trim().toLowerCase();
-  renderMemory(q);
+  renderMemory(q); renderStats(q);
   const list = live(D.notes)
     .filter(n => !q || ((n.title || '') + ' ' + (n.body || '')).toLowerCase().includes(q))
     .sort((a, b) => ((b.pinned ? 1 : 0) - (a.pinned ? 1 : 0)) || String(b.date || '').localeCompare(String(a.date || '')) || (b.updatedAt - a.updatedAt));
@@ -1018,9 +1201,9 @@ function renderNotes() {
   el.innerHTML = list.map(n => `
     <article class="card tap note" data-id="${esc(n.id)}">
       ${(n.images || []).length ? `<div class="n-cover"><img data-img="${esc(n.images[0].id)}" alt="">${n.images.length > 1 ? `<span class="n-more">+${n.images.length - 1}</span>` : ''}</div>` : ''}
-      <div class="note-meta"><span>${n.mood ? esc(n.mood) + '&nbsp; ' : ''}${esc(fmtShort(n.date || ymd(new Date(n.createdAt || now()))))}</span>${n.pinned ? '<span>📌</span>' : ''}</div>
       ${n.title || !(n.images || []).length ? `<h3>${esc(n.title || 'Ohne Titel')}</h3>` : ''}
       ${n.body ? `<p>${esc(n.body.slice(0, 400))}</p>` : ''}
+      <div class="note-meta"><span>${esc(relDay(n.date || ymd(new Date(n.createdAt || now()))))}${n.mood ? ' · ' + esc(n.mood) : ''}</span>${n.pinned ? '<span>📌</span>' : ''}</div>
     </article>`).join('');
   hydrateImages(el);
 }
@@ -1337,6 +1520,7 @@ $('#quickTodo').addEventListener('submit', e => {
 });
 
 function renderTodos() {
+  renderStats(noteQuery.trim().toLowerCase());
   const all = live(D.todos);
   const open = all.filter(t => !t.done).sort((a, b) => {
     if ((b.prio || 0) !== (a.prio || 0)) return (b.prio || 0) - (a.prio || 0);
@@ -1350,6 +1534,93 @@ function renderTodos() {
   $('#todoDoneWrap').classList.toggle('hidden', !done.length);
   $('#doneToggle').innerHTML = `<span>Erledigt (${done.length})</span><span>${showDone ? '▾' : '▸'}</span>`;
   $('#todoDone').innerHTML = showDone ? done.map(todoHtml).join('') + `<button class="text-btn" id="clearDone">Erledigte löschen</button>` : '';
+}
+
+
+/* ================= Bucket List fürs Leben ================= */
+const BK_CATS = { reisen: ['✈️', 'Reisen'], abenteuer: ['🎢', 'Abenteuer'], erleben: ['🎉', 'Erleben'], natur: ['🌄', 'Natur'],
+  kreativ: ['🎨', 'Kreativ'], lernen: ['📚', 'Lernen'], menschen: ['💛', 'Menschen'], traum: ['⭐', 'Traum'] };
+const BK_IDEAS = [
+  ['Polarlichter sehen', 'natur'], ['Einmal nach New York reisen', 'reisen'], ['Fallschirmspringen', 'abenteuer'], ['Ein Instrument lernen', 'lernen'],
+  ['Sonnenaufgang auf einem Berg erleben', 'natur'], ['Konzert in der ersten Reihe', 'erleben'], ['Mit Delfinen schwimmen', 'abenteuer'],
+  ['Einen Roadtrip mit Freunden machen', 'menschen'], ['In einem Baumhaus übernachten', 'erleben'], ['Eine neue Sprache lernen', 'lernen'],
+  ['Mit dem Heißluftballon fahren', 'abenteuer'], ['Ein eigenes Buch schreiben', 'kreativ'], ['Unter Sternen zelten', 'natur'],
+  ['Die Kirschblüte in Japan sehen', 'reisen'], ['Einen Halbmarathon laufen', 'abenteuer'], ['Ein Bild malen und aufhängen', 'kreativ'],
+  ['Einen Tag ganz ohne Handy verbringen', 'traum'], ['Für jemanden eine Überraschungsparty planen', 'menschen'], ['Im Meer bei Nacht schwimmen', 'natur'],
+  ['Einen Brief an mein zukünftiges Ich schreiben', 'traum'], ['Tauchen lernen', 'lernen'], ['Nach Island reisen', 'reisen'] ];
+const bkCat = c => BK_CATS[c] || BK_CATS.traum;
+function bkHtml(x) {
+  const [ico, name] = bkCat(x.cat);
+  return `<div class="card bk${x.done ? ' done' : ''}" data-bk="${esc(x.id)}">
+    <button class="bk-ck" data-bkck aria-label="${x.done ? 'Nicht erlebt' : 'Erlebt'}"><span class="bk-ico">${ico}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></button>
+    <div class="bk-main"><b>${esc(x.text)}</b><small>${esc(name)}${x.done && x.doneDate ? ' · erlebt am ' + esc(fmtLong(x.doneDate).replace(/^[^,]+, /, '')) + (x.doneDate.slice(0, 4) !== String(new Date().getFullYear()) ? ' ' + x.doneDate.slice(0, 4) : '') : ''}</small>
+      ${x.note ? `<p>${esc(x.note.slice(0, 160))}</p>` : ''}</div>
+  </div>`;
+}
+function renderBucket() {
+  const all = live(D.bucket);
+  const open = all.filter(x => !x.done).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+  const done = all.filter(x => x.done).sort((a, b) => String(b.doneDate || '').localeCompare(String(a.doneDate || '')) || (b.updatedAt - a.updatedAt));
+  const pct = all.length ? Math.round(done.length / all.length * 100) : 0;
+  $('#bkHero').innerHTML = `<small class="lbl">FÜRS LEBEN</small><h2>Meine Bucket List</h2>
+    <div class="bk-prog"><i style="width:${pct}%"></i></div>
+    <span>${all.length ? `<b>${done.length}</b> von ${all.length} erlebt${pct === 100 ? ' – unglaublich! 🏆' : pct >= 50 ? ' – schon über die Hälfte ✨' : ''}` : 'Sammle hier alles, was du im Leben einmal machen willst ✦'}</span>`;
+  $('#bkOpen').innerHTML = open.length ? open.map(bkHtml).join('') :
+    emptyHtml(done.length ? 'Alles erlebt! 🎉' : 'Noch leer', done.length ? 'Zeit für neue Träume – schreib oben was rein.' : 'Schreib oben einen Traum rein oder nimm eine Idee von unten.');
+  $('#bkDoneWrap').classList.toggle('hidden', !done.length);
+  $('#bkDone').innerHTML = done.map(bkHtml).join('');
+  const have = new Set(all.map(x => x.text.toLowerCase()));
+  const start = dayNum(todayStr()) % BK_IDEAS.length;
+  const ideas = [...BK_IDEAS.slice(start), ...BK_IDEAS.slice(0, start)].filter(([t]) => !have.has(t.toLowerCase())).slice(0, 6);
+  $('#bkIdeas').innerHTML = ideas.length ? `<h2 class="section-title">Ideen für dich</h2><div class="bk-ideas">${ideas.map(([t, c]) =>
+    `<button class="bk-idea" data-idea="${esc(t)}" data-cat="${c}">${bkCat(c)[0]} ${esc(t)} <i>+</i></button>`).join('')}</div>` : '';
+}
+function bkCelebrate(card) {
+  if (!card) return;
+  card.classList.add('wow');
+  const b = document.createElement('div'); b.className = 'bk-burst'; b.textContent = '🎉 ✨ 🎊';
+  card.appendChild(b); setTimeout(() => b.remove(), 1200);
+}
+$('#tab-bucket').addEventListener('click', e => {
+  const idea = e.target.closest('[data-idea]');
+  if (idea) { upsert('bucket', { id: uid(), text: idea.dataset.idea, cat: idea.dataset.cat, note: '', done: false }); toast('Zur Bucket List hinzugefügt ✦'); return; }
+  const card = e.target.closest('[data-bk]'); if (!card) return;
+  const x = D.bucket.find(y => y.id === card.dataset.bk); if (!x) return;
+  if (e.target.closest('[data-bkck]')) {
+    const done = !x.done;
+    if (done) { bkCelebrate(card); toast('Wow, erlebt! 🎉'); }
+    setTimeout(() => upsert('bucket', { ...x, done, doneDate: done ? (x.doneDate || todayStr()) : '' }), done ? 650 : 0);
+    return;
+  }
+  openBucket(x.id);
+});
+$('#quickBucket').addEventListener('submit', e => {
+  e.preventDefault();
+  const inp = $('#quickBucketInput'), text = inp.value.trim(); if (!text) return;
+  upsert('bucket', { id: uid(), text, cat: 'traum', note: '', done: false }); inp.value = ''; inp.blur();
+});
+function openBucket(id) {
+  const ex = id ? D.bucket.find(x => x.id === id) : null;
+  const x = ex ? { ...ex } : { id: uid(), text: '', cat: 'traum', note: '', done: false, doneDate: '' };
+  const sh = openSheet(ex ? 'Bucket List' : 'Neuer Traum', `
+    <label class="field"><input class="title-in" id="bText" placeholder="Was willst du erleben?" value="${esc(x.text)}" maxlength="200"></label>
+    <div class="field"><span>Kategorie</span><div class="bk-cats" id="bCats">${Object.entries(BK_CATS).map(([k, [i, n]]) =>
+      `<button type="button" class="${x.cat === k ? 'on' : ''}" data-cat="${k}"><i>${i}</i>${n}</button>`).join('')}</div></div>
+    <div class="box" style="padding:0 4px">${toggleRow('bDone', 'Schon erlebt', 'Abhaken, wenn du es gemacht hast', x.done)}</div>
+    <label class="field${x.done ? '' : ' hidden'}" id="bDateF"><span>Erlebt am</span><input type="date" id="bDate" value="${esc(x.doneDate || todayStr())}"></label>
+    <label class="field"><span id="bNoteL">${x.done ? 'Wie war es?' : 'Warum willst du das?'}</span><textarea id="bNote" placeholder="${x.done ? 'Erzähl, wie es war …' : 'Was reizt dich daran?'}">${esc(x.note || '')}</textarea></label>`,
+    { onSave: () => {
+        const text = $('#bText').value.trim(); if (!text) { toast('Schreib kurz, was du erleben willst'); return false; }
+        const done = $('#bDone').checked;
+        upsert('bucket', { ...x, text, cat: x.cat, note: $('#bNote').value, done, doneDate: done ? ($('#bDate').value || todayStr()) : '' });
+        if (done && !ex?.done) toast('Wow, erlebt! 🎉');
+      },
+      onDelete: ex ? () => removeItem('bucket', x.id) : null });
+  $('#bCats', sh).addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (!b) return; x.cat = b.dataset.cat; $$('#bCats button', sh).forEach(y => y.classList.toggle('on', y === b)); });
+  $('#bDone', sh).addEventListener('change', e => { const on = e.target.checked; $('#bDateF', sh).classList.toggle('hidden', !on);
+    $('#bNoteL', sh).textContent = on ? 'Wie war es?' : 'Warum willst du das?'; $('#bNote', sh).placeholder = on ? 'Erzähl, wie es war …' : 'Was reizt dich daran?'; });
+  autogrow($('#bNote', sh));
+  if (!ex) setTimeout(() => $('#bText', sh).focus(), 350);
 }
 
 function openTodo(id) {
@@ -1572,21 +1843,25 @@ function renderHint() {
   const tds = live(D.todos).filter(x => !x.done && x.due && x.due <= t);
   const cds = countdowns();
   const parts = [];
+  let main = '';
   if (evs.length) {
     const nowHM = `${pad(new Date().getHours())}:${pad(new Date().getMinutes())}`;
     const next = evs.find(e => !e.allDay && e.start && (e.end || e.start) >= nowHM) || evs.find(e => e.allDay || !e.start);
     const cnt = `${evs.length} ${evs.length === 1 ? 'Termin' : 'Termine'} heute`;
-    parts.push(next ? `${cnt} – ${next.allDay || !next.start ? '' : (next.start <= nowHM ? 'jetzt ' : next.start + ' ')}${next.title}` : `${cnt} – alle vorbei`);
+    if (next) { main = `${next.title}${next.allDay || !next.start ? ' · ganztägig' : (next.start <= nowHM ? ' · jetzt' : ' · ' + next.start)}`; if (evs.length > 1) parts.push(cnt); }
+    else parts.push(`${cnt} – alle vorbei`);
   }
   if (tds.length) parts.push(`${tds.length} ${tds.length === 1 ? 'Aufgabe' : 'Aufgaben'} fällig`);
-  el.innerHTML = `<div class="orb"></div><div><b>${greet}, Lena ✨</b><span>${esc(parts.join(' · ') || 'Heute steht nichts an. Genieß den Tag!')}</span>${cds.length ? `<div class="cd-list">${cds.map(c => `<span class="cd-chip">⏳ ${esc(c.e.title)} ${c.n === 0 ? 'ist heute 🎉' : c.n === 1 ? 'ist morgen' : `in ${c.n} Tagen`}</span>`).join('')}</div>` : ''}</div>`;
+  if (!main) main = parts.shift() || 'Heute steht nichts an ✨';
+  const sub = parts.join(' · ') || (main === 'Heute steht nichts an ✨' ? 'Genieß den Tag!' : '');
+  el.innerHTML = `<div><small class="lbl">${greet.toUpperCase()} · HEUTE</small><b>${esc(main)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}${cds.length ? `<div class="cd-list">${cds.map(c => `<span class="cd-chip">⏳ ${esc(c.e.title)} ${c.n === 0 ? 'ist heute 🎉' : c.n === 1 ? 'ist morgen' : `in ${c.n} Tagen`}</span>`).join('')}</div>` : ''}</div>`;
   el.classList.remove('hidden');
 }
 $('#todayHint').addEventListener('click', () => { goToday(); setTab('cal'); });
 
 function render() {
   $('#subtitle').textContent = fmtLong(todayStr());
-  renderHint(); renderNotes(); renderCal(); renderTodos();
+  renderHint(); renderNotes(); renderCal(); renderTodos(); renderBucket();
 }
 
 let shownDay = todayStr();
@@ -1728,12 +2003,12 @@ function b64dec(b64) {
 function clean(d) {
   const limit = now() - 90 * 864e5; // Lösch-Markierungen nach 90 Tagen entfernen
   const f = l => l.filter(x => !(x.deleted && (x.updatedAt || 0) < limit));
-  return { notes: f(d.notes), events: f(d.events), todos: f(d.todos), state: f(d.state || []) };
+  return { notes: f(d.notes), events: f(d.events), todos: f(d.todos), state: f(d.state || []), bucket: f(d.bucket || []) };
 }
 function mergeData(a, b) {
   if (!b) return clean(a);
   const out = {};
-  for (const k of ['notes', 'events', 'todos', 'state']) {
+  for (const k of ['notes', 'events', 'todos', 'state', 'bucket']) {
     const m = new Map();
     for (const x of [...(a[k] || []), ...(b[k] || [])]) {
       if (!x || !x.id) continue;
@@ -1746,7 +2021,7 @@ function mergeData(a, b) {
 }
 function sig(d) {
   const s = l => [...l].sort((a, b) => a.id < b.id ? -1 : 1).map(x => x.id + ':' + (x.updatedAt || 0) + (x.deleted ? 'x' : '')).join(',');
-  return s(d.notes) + '|' + s(d.events) + '|' + s(d.todos) + '|' + s(d.state || []);
+  return s(d.notes) + '|' + s(d.events) + '|' + s(d.todos) + '|' + s(d.state || []) + '|' + s(d.bucket || []);
 }
 async function gh(method, body, accept) {
   const url = `${API}/repos/${encodeURIComponent(S.owner)}/${encodeURIComponent(S.repo)}/contents/${FILE}`;
