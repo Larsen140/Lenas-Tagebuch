@@ -1,4 +1,4 @@
-// Tägliche Erinnerung: schickt eine nette Mitteilung, wenn Lena die App heute noch nicht geöffnet hat.
+// Tägliche Erinnerung (GitHub-Zeitplan, unabhängig von Claude): schickt eine nette Mitteilung, wenn Lena die App heute noch nicht geöffnet hat.
 // Die App speichert beim Öffnen in den Daten { id: 'seen', day: 'JJJJ-MM-TT' } (Ortszeit des Geräts).
 import webpush from 'web-push';
 
@@ -40,6 +40,9 @@ async function sha(f) {
 async function main() {
   if (!DATA_TOKEN || !VAPID_PRIVATE_KEY) { console.log('⚠️  Secrets fehlen – nichts gesendet.'); return; }
   const today = berlinDay(new Date());
+  const hour = +new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Berlin', hour: '2-digit', hourCycle: 'h23' }).format(new Date());
+  const manual = process.env.GITHUB_EVENT_NAME === 'workflow_dispatch';
+  if (!manual && (hour < 15 || hour > 21)) { console.log(`Jetzt ist es ${hour} Uhr – erinnert wird nur zwischen 15 und 21 Uhr.`); return; }
   const data = await readJson('lenas-tagebuch.json') || {};
   const seen = (data.state || []).find(x => x.id === 'seen' && !x.deleted);
   const wrote = (data.notes || []).some(n => !n.deleted && n.date === today);

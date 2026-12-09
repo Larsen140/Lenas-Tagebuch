@@ -1,9 +1,13 @@
-# Tägliche Erinnerung an Lena. Wird jeden Abend von einer geplanten Aufgabe gestartet
-# (oder von Hand: Actions → "Tägliche Erinnerung" → Run workflow).
-# Geschickt wird nur, wenn Lena die App an dem Tag noch nicht geöffnet hat.
+# Tägliche Erinnerung an Lena – läuft komplett über GitHub (unabhängig von Claude).
+# GitHub startet Zeitpläne unregelmäßig (oft nur alle paar Stunden), deshalb sind viele Startzeiten
+# eingetragen. Das Script schickt höchstens einmal am Tag und nur zwischen 15 und 21 Uhr (Berlin),
+# und nur, wenn Lena die App an dem Tag noch nicht geöffnet hat.
+# Von Hand: Actions → "Tägliche Erinnerung" → Run workflow.
 name: Tägliche Erinnerung
 
 on:
+  schedule:
+    - cron: '7,27,47 * * * *'
   workflow_dispatch:
     inputs:
       test:
