@@ -1,0 +1,30 @@
+# Tägliche Erinnerung an Lena. Wird jeden Abend von einer geplanten Aufgabe gestartet
+# (oder von Hand: Actions → "Tägliche Erinnerung" → Run workflow).
+# Geschickt wird nur, wenn Lena die App an dem Tag noch nicht geöffnet hat.
+name: Tägliche Erinnerung
+
+on:
+  workflow_dispatch:
+    inputs:
+      test:
+        description: 'Test: auch senden, wenn die App heute schon offen war'
+        type: boolean
+        default: false
+
+concurrency: { group: erinnerung, cancel-in-progress: false }
+
+jobs:
+  senden:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm i --no-save web-push@3.6.7
+      - name: Erinnerung senden
+        run: node .github/scripts/erinnerung.mjs
+        env:
+          DATA_TOKEN: ${{ secrets.DATA_TOKEN }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          TEST: ${{ github.event.inputs.test }}
